@@ -32,7 +32,8 @@ module HtmlPagesHelper
     repository = page.effective_repository
     return '' if repository.nil?
 
-    link_to page.path, controller: 'repositories', action: 'browse', id: page.project,
+    # 'entry' and not 'browse': Redmine's browse view only opens folders and answers 404 for a file.
+    link_to page.path, controller: 'repositories', action: 'entry', id: page.project,
                        repository_id: repository.identifier_param, path: page.path, only_path: true
   end
 

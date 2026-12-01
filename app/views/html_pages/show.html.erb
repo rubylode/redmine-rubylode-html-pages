@@ -10,8 +10,13 @@
 
 <ul class="html-page-details">
   <li><%= l(:field_status) %>: <%= html_page_status_label(@page) %></li>
-  <li><%= l(:field_reference) %>: <%= @page.reference %></li>
-  <li><%= l(:field_source_url) %>: <%= html_page_source_link(@page) %></li>
+  <% if @page.reference %>
+    <li><%= l(:field_reference) %>: <%= @page.reference %></li>
+  <% end %>
+  <% if @page.source_url %>
+    <li><%= l(:field_source_url) %>: <%= html_page_source_link(@page) %></li>
+  <% end %>
+
   <li><%= l(:field_path) %>: <%= html_page_repository_link(@page) %></li>
 </ul>
 

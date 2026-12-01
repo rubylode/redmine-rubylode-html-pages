@@ -64,6 +64,29 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     assert_select 'td.source a', count: 0
   end
 
+  # Redmine's browse view only opens folders; a single file opens in the entry view.
+  def test_show_links_the_file_to_the_repository_entry_view
+    get :show, params: { project_id: 1, id: 'release-process' }
+
+    assert_response :success
+    assert_select 'ul.html-page-details a[href*=?]', '/entry/docs/pages/release-process.html'
+    assert_select 'ul.html-page-details a[href*=?]', '/browse/', count: 0
+  end
+
+  def test_show_leaves_out_the_reference_and_source_link_when_they_are_blank
+    get :show, params: { project_id: 1, id: 'architecture' }
+
+    assert_select 'ul.html-page-details li', text: /Reference/, count: 0
+    assert_select 'ul.html-page-details li', text: /Source link/, count: 0
+  end
+
+  def test_show_lists_the_reference_and_source_link_when_they_are_set
+    get :show, params: { project_id: 1, id: 'release-process' }
+
+    assert_select 'ul.html-page-details li', text: /DOC-011/
+    assert_select 'ul.html-page-details a[href=?]', 'https://example.com/release-process'
+  end
+
   def test_user_without_the_permission_is_forbidden
     @request.session[:user_id] = 8
     get :index, params: { project_id: 1 }
