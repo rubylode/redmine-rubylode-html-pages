@@ -93,6 +93,8 @@ bin/test
 bin/test test/unit/shopify_flow_test.rb
 ```
 
+To try it by hand, `bin/demo up` starts a throwaway Redmine 7 on http://127.0.0.1:3022 with a project "Demo store", a git repository of explainer pages and three flows. Sign in as admin / admin. `bin/demo reset` wipes it.
+
 From a Redmine checkout with the plugin installed you can also run `bin/rails test plugins/redmine_rubylode_shopify_flows/test`.
 
 ## License
