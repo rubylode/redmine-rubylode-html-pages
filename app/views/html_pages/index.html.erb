@@ -2,6 +2,7 @@
   <%= link_to l(:label_html_page_new), new_project_html_page_path(@project), class: 'icon icon-add' if User.current.allowed_to?(:manage_html_pages, @project) %>
 </div>
 
-<h2><%= l(:label_html_pages) %></h2>
+<% html_title RubylodeHtmlPages.label %>
+<h2><%= RubylodeHtmlPages.label %></h2>
 
 <%= render partial: 'html_pages/table', locals: { pages: @pages, project: @project } %>

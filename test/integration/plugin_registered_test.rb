@@ -28,3 +28,33 @@ class RubylodeHtmlPagesPluginRegisteredTest < Redmine::IntegrationTest
     assert_nothing_raised { Rails.autoloaders.main.eager_load_dir(File.expand_path("../../lib", __dir__)) }
   end
 end
+
+class RubylodeHtmlPagesMenuLabelTest < Redmine::IntegrationTest
+  fixtures :projects, :users, :email_addresses, :user_preferences, :roles, :members, :member_roles, :enabled_modules
+
+  def setup
+    Project.find(1).enable_module!(:html_pages)
+    Role.find(1).add_permission!(:view_html_pages)
+  end
+
+  def teardown
+    Setting.plugin_redmine_rubylode_html_pages = { "menu_label" => "" }
+  end
+
+  test "the project menu says HTML pages when the label setting is blank" do
+    log_user("jsmith", "jsmith")
+    get "/projects/ecookbook"
+
+    assert_response :success
+    assert_select "#main-menu a.html-pages", text: "HTML pages"
+  end
+
+  test "the project menu shows the label from the setting" do
+    Setting.plugin_redmine_rubylode_html_pages = { "menu_label" => "Runbooks" }
+    log_user("jsmith", "jsmith")
+    get "/projects/ecookbook"
+
+    assert_response :success
+    assert_select "#main-menu a.html-pages", text: "Runbooks"
+  end
+end

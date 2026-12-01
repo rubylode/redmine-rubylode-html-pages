@@ -5,7 +5,8 @@
   <% end %>
 </div>
 
-<h2><%= link_to l(:label_html_pages), project_html_pages_path(@project) %> &#187; <%= @page.name %></h2>
+<% html_title @page.name, RubylodeHtmlPages.label %>
+<h2><%= link_to RubylodeHtmlPages.label, project_html_pages_path(@project) %> &#187; <%= @page.name %></h2>
 
 <ul class="html-page-details">
   <li><%= l(:field_status) %>: <%= html_page_status_label(@page) %></li>

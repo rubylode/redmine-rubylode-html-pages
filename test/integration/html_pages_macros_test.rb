@@ -71,7 +71,66 @@ class HtmlPagesMacrosTest < Redmine::IntegrationTest
     assert_select 'p.nodata', text: 'No page named missing-page.'
   end
 
+  def test_single_page_macro_in_an_issue_description
+    Issue.find(1).update_columns(description: '{{html_page(release-process)}}')
+    log_user('jsmith', 'jsmith')
+    get '/issues/1'
+
+    assert_response :success
+    assert_select 'div.html-page iframe[src="/projects/ecookbook/html_pages/release-process/content"]'
+  end
+
+  def test_page_of_another_project_by_its_identifier
+    create_page_in_online_store
+    page = wiki_page('{{html_page(onlinestore:shipping-policy)}}')
+    log_user('jsmith', 'jsmith')
+    get "/projects/ecookbook/wiki/#{page.title}"
+
+    assert_response :success
+    assert_select 'div.html-page iframe[src="/projects/onlinestore/html_pages/shipping-policy/content"]'
+  end
+
+  def test_list_of_another_project_by_its_identifier
+    create_page_in_online_store
+    page = wiki_page('{{html_pages(onlinestore)}}')
+    log_user('jsmith', 'jsmith')
+    get "/projects/ecookbook/wiki/#{page.title}"
+
+    assert_response :success
+    assert_select 'table.html-pages td.name a', text: 'Shipping policy'
+    assert_select 'table.html-pages td.name a', text: 'Release process', count: 0
+  end
+
+  def test_page_of_another_project_without_permission_there
+    create_page(project_id: 3, slug: 'secret-page', path: 'docs/secret.html', name: 'Secret page')
+    Project.find(3).enable_module!(:html_pages)
+    page = wiki_page('{{html_page(subproject1:secret-page)}} {{html_pages(subproject1)}}')
+    log_user('jsmith', 'jsmith')
+    get "/projects/ecookbook/wiki/#{page.title}"
+
+    assert_response :success
+    assert_select 'div.html-page', count: 0
+    assert_select 'table.html-pages', count: 0
+    assert_select 'p.nodata', text: /not allowed/, count: 2
+    assert_no_match(/Secret page/, response.body)
+  end
+
+  def test_unknown_project_shows_the_same_note
+    page = wiki_page('{{html_page(no-such-project:release-process)}}')
+    log_user('jsmith', 'jsmith')
+    get "/projects/ecookbook/wiki/#{page.title}"
+
+    assert_response :success
+    assert_select 'div.html-page', count: 0
+    assert_select 'p.nodata', text: 'You are not allowed to see the HTML pages of this project.'
+  end
+
   private
+
+  def create_page_in_online_store
+    Project.find(2).enable_module!(:html_pages)
+    create_page(project_id: 2, name: 'Shipping policy', slug: 'shipping-policy', path: 'docs/shipping.html')
+  end
 
   def wiki_page(text)
     page = WikiPage.new(wiki: Project.find(1).wiki, title: 'Page_docs')

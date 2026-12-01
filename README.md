@@ -16,6 +16,7 @@ Contents:
 
 - [What it does](#what-it-does)
 - [Install](#install)
+- [Menu label](#menu-label)
 - [Repository layout](#repository-layout)
 - [Wiki and tickets](#wiki-and-tickets)
 - [JSON API](#json-api)
@@ -46,6 +47,10 @@ Needs Redmine 7.0 or newer. The migration is written for Rails 8.1, so it is onl
 
 To remove it: `bundle exec rake redmine:plugins:migrate NAME=redmine_rubylode_html_pages VERSION=0 RAILS_ENV=production`, delete the folder, restart.
 
+## Menu label
+
+The tab and the page title say "HTML pages". To change that, go to Administration, Plugins, Rubylode HTML Pages, Configure, and type a name in "Menu and page title" (for example "Runbooks"). Leave it empty for the default.
+
 ## Repository layout
 
 A page is one HTML file, and its path in the repository is what you type in the form:
@@ -71,7 +76,11 @@ One page, by its slug, with a line of facts and the page itself below it:
 {{html_page(release-process)}}
 ```
 
-A user without the "View HTML pages" permission sees a short note. An unknown slug shows "No page named ...".
+Both macros take a project identifier to look in another project: `{{html_page(other-project:release-process)}}` and
+`{{html_pages(other-project)}}`. Without one, they use the project of the wiki page, ticket or news item they are written in.
+
+The permission "View HTML pages" is checked on the project the macro looks in. A user without it sees a short note, and an
+unknown project identifier shows the same note, so it does not tell which projects exist. An unknown slug shows "No page named ...".
 
 ## JSON API
 

@@ -43,6 +43,20 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     assert_select 'td.source a[target=_blank][rel=noopener][href=?]', 'https://example.com/release-process', count: 1
   end
 
+  def test_index_heading_and_title_show_the_default_label_when_the_setting_is_blank
+    get :index, params: { project_id: 1 }
+
+    assert_select 'h2', text: 'HTML pages'
+    assert_select 'title', text: /HTML pages/
+  end
+
+  def test_index_heading_and_title_show_the_label_from_the_setting
+    with_menu_label('Runbooks') { get :index, params: { project_id: 1 } }
+
+    assert_select 'h2', text: 'Runbooks'
+    assert_select 'title', text: /Runbooks/
+  end
+
   def test_index_hides_the_source_link_without_a_source_url
     @page.update!(source_url: nil)
     get :index, params: { project_id: 1 }
@@ -183,5 +197,15 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     get :show, params: { project_id: 1, id: 'elsewhere' }
 
     assert_response :not_found
+  end
+
+  private
+
+  def with_menu_label(label)
+    original = Setting.plugin_redmine_rubylode_html_pages
+    Setting.plugin_redmine_rubylode_html_pages = { 'menu_label' => label }
+    yield
+  ensure
+    Setting.plugin_redmine_rubylode_html_pages = original
   end
 end

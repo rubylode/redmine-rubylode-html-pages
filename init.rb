@@ -18,6 +18,7 @@
 # frozen_string_literal: true
 
 require 'redmine'
+require_relative 'lib/rubylode_html_pages'
 require_relative 'lib/rubylode_html_pages/macros'
 RubylodeHtmlPages::Macros.register
 
@@ -30,6 +31,8 @@ Redmine::Plugin.register :redmine_rubylode_html_pages do
   version '0.1.0'
   requires_redmine version_or_higher: '7.0.0'
 
+  settings default: { 'menu_label' => '' }, partial: 'settings/rubylode_html_pages'
+
   project_module :html_pages do
     permission :view_html_pages, { html_pages: %i[index show content] }
     permission :manage_html_pages, { html_pages: %i[new create edit update destroy] }
@@ -37,5 +40,5 @@ Redmine::Plugin.register :redmine_rubylode_html_pages do
 
   menu :project_menu, :html_pages,
        { controller: 'html_pages', action: 'index' },
-       caption: :label_html_pages, after: :wiki, param: :project_id
+       caption: proc { |_project| RubylodeHtmlPages.label }, after: :wiki, param: :project_id
 end
