@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -17,17 +17,17 @@
 
 # frozen_string_literal: true
 
-class ShopifyFlowsController < ApplicationController
-  helper :shopify_flows
-  menu_item :shopify_flows
+class HtmlPagesController < ApplicationController
+  helper :html_pages
+  menu_item :html_pages
 
   before_action :find_project_by_project_id, :authorize
-  before_action :find_flow, only: %i[show explainer edit update destroy]
+  before_action :find_page, only: %i[show content edit update destroy]
 
   accept_api_auth :index, :show
 
   def index
-    @flows = ShopifyFlow.where(project_id: @project.id).sorted.to_a
+    @pages = HtmlPage.where(project_id: @project.id).sorted.to_a
     respond_to do |format|
       format.html
       format.api
@@ -41,27 +41,27 @@ class ShopifyFlowsController < ApplicationController
     end
   end
 
-  def explainer
-    html = @flow.explainer_html
+  def content
+    html = @page.page_html
     return render_404 if html.nil?
 
     response.headers['Content-Security-Policy'] = 'sandbox allow-popups allow-popups-to-escape-sandbox'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     render html: html.html_safe, layout: false, content_type: 'text/html'
   rescue Redmine::Scm::Adapters::CommandFailed
-    render plain: 'The flows repository could not be read. Try again later.', status: :service_unavailable
+    render plain: 'The repository could not be read. Try again later.', status: :service_unavailable
   end
 
   def new
-    @flow = ShopifyFlow.new(project: @project)
+    @page = HtmlPage.new(project: @project)
   end
 
   def create
-    @flow = ShopifyFlow.new(flow_params)
-    @flow.project = @project
-    if @flow.save
+    @page = HtmlPage.new(page_params)
+    @page.project = @project
+    if @page.save
       flash[:notice] = l(:notice_successful_create)
-      redirect_to project_shopify_flow_path(@project, @flow)
+      redirect_to project_html_page_path(@project, @page)
     else
       render :new
     end
@@ -70,28 +70,28 @@ class ShopifyFlowsController < ApplicationController
   def edit; end
 
   def update
-    if @flow.update(flow_params)
+    if @page.update(page_params)
       flash[:notice] = l(:notice_successful_update)
-      redirect_to project_shopify_flow_path(@project, @flow)
+      redirect_to project_html_page_path(@project, @page)
     else
       render :edit
     end
   end
 
   def destroy
-    @flow.destroy
+    @page.destroy
     flash[:notice] = l(:notice_successful_delete)
-    redirect_to project_shopify_flows_path(@project)
+    redirect_to project_html_pages_path(@project)
   end
 
   private
 
-  def find_flow
-    @flow = ShopifyFlow.find_by(project_id: @project.id, slug: params[:id])
-    render_404 if @flow.nil?
+  def find_page
+    @page = HtmlPage.find_by(project_id: @project.id, slug: params[:id])
+    render_404 if @page.nil?
   end
 
-  def flow_params
-    params.require(:shopify_flow).permit(:name, :slug, :status, :document_number, :exported_on, :drive_url, :path, :repository_id)
+  def page_params
+    params.require(:html_page).permit(:name, :slug, :status, :reference, :source_url, :path, :repository_id)
   end
 end

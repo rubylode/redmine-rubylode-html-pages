@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -17,10 +17,10 @@
 
 require_relative "../test_helper"
 
-class RubylodeShopifyFlowsPluginRegisteredTest < Redmine::IntegrationTest
+class RubylodeHtmlPagesPluginRegisteredTest < Redmine::IntegrationTest
   test "the plugin is registered under its id and name" do
-    plugin = Redmine::Plugin.find(:redmine_rubylode_shopify_flows)
-    assert_equal "Rubylode Shopify Flows", plugin.name
+    plugin = Redmine::Plugin.find(:redmine_rubylode_html_pages)
+    assert_equal "Rubylode HTML Pages", plugin.name
   end
 
   # Production eager-loads the plugin's lib/, where each file must define the constant its path names.

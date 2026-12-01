@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -17,38 +17,38 @@
 
 # frozen_string_literal: true
 
-module RubylodeShopifyFlows
-  # Zeitwerk expects this file to define RubylodeShopifyFlows::Macros, so the registration lives in a method that init.rb calls.
+module RubylodeHtmlPages
+  # Zeitwerk expects this file to define RubylodeHtmlPages::Macros, so the registration lives in a method that init.rb calls.
   module Macros
     def self.register
       Redmine::WikiFormatting::Macros.register do
-        desc "Lists the Shopify flows of the current project.\n\n  {{shopify_flows}}"
-        macro :shopify_flows do |object, _arguments|
+        desc "Lists the HTML pages of the current project.\n\n  {{html_pages}}"
+        macro :html_pages do |object, _arguments|
           # The view of any controller can run a macro, so it gets the helpers here.
-          extend ShopifyFlowsHelper
+          extend HtmlPagesHelper
           project = object.respond_to?(:project) ? object.project : @project
-          if project.nil? || !User.current.allowed_to?(:view_shopify_flows, project)
-            content_tag('p', l(:text_shopify_flows_not_allowed), class: 'nodata')
+          if project.nil? || !User.current.allowed_to?(:view_html_pages, project)
+            content_tag('p', l(:text_html_pages_not_allowed), class: 'nodata')
           else
-            flows = ShopifyFlow.where(project_id: project.id).sorted.to_a
-            render(partial: 'shopify_flows/table', locals: { flows: flows, project: project })
+            pages = HtmlPage.where(project_id: project.id).sorted.to_a
+            render(partial: 'html_pages/table', locals: { pages: pages, project: project })
           end
         end
 
-        desc "Shows one Shopify flow with its explainer page.\n\n  {{shopify_flow(slug)}}"
-        macro :shopify_flow do |object, arguments|
+        desc "Shows one HTML page.\n\n  {{html_page(slug)}}"
+        macro :html_page do |object, arguments|
           slug = arguments.first.to_s.strip
           # The view of any controller can run a macro, so it gets the helpers here.
-          extend ShopifyFlowsHelper
+          extend HtmlPagesHelper
           project = object.respond_to?(:project) ? object.project : @project
-          if project.nil? || !User.current.allowed_to?(:view_shopify_flows, project)
-            content_tag('p', l(:text_shopify_flows_not_allowed), class: 'nodata')
+          if project.nil? || !User.current.allowed_to?(:view_html_pages, project)
+            content_tag('p', l(:text_html_pages_not_allowed), class: 'nodata')
           else
-            flow = ShopifyFlow.find_by(project_id: project.id, slug: slug)
-            if flow
-              render(partial: 'shopify_flows/frame', locals: { flow: flow, project: project })
+            page = HtmlPage.find_by(project_id: project.id, slug: slug)
+            if page
+              render(partial: 'html_pages/frame', locals: { page: page, project: project })
             else
-              content_tag('p', l(:text_shopify_flow_not_found, name: slug), class: 'nodata')
+              content_tag('p', l(:text_html_page_not_found, name: slug), class: 'nodata')
             end
           end
         end

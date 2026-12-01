@@ -1,0 +1,20 @@
+<div class="contextual">
+  <% if User.current.allowed_to?(:manage_html_pages, @project) %>
+    <%= link_to l(:button_edit), edit_project_html_page_path(@project, @page), class: 'icon icon-edit' %>
+    <%= link_to l(:button_delete), project_html_page_path(@project, @page), method: :delete, data: { confirm: l(:text_are_you_sure) }, class: 'icon icon-del' %>
+  <% end %>
+</div>
+
+<h2><%= link_to l(:label_html_pages), project_html_pages_path(@project) %> &#187; <%= @page.name %></h2>
+
+<ul class="html-page-details">
+  <li><%= l(:field_status) %>: <%= html_page_status_label(@page) %></li>
+  <li><%= l(:field_reference) %>: <%= @page.reference %></li>
+  <li><%= l(:field_source_url) %>: <%= html_page_source_link(@page) %></li>
+  <li><%= l(:field_path) %>: <%= html_page_repository_link(@page) %></li>
+</ul>
+
+<iframe src="<%= content_project_html_page_path(@project, @page) %>"
+        sandbox="allow-popups allow-popups-to-escape-sandbox"
+        title="<%= @page.name %>"
+        style="width: 100%; height: 80vh; border: 1px solid #ccc;"></iframe>

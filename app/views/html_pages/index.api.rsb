@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -15,14 +15,17 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
-api.shopify_flow do
-  api.slug @flow.slug
-  api.name @flow.name
-  api.status @flow.status
-  api.document_number @flow.document_number
-  api.exported_on @flow.exported_on
-  api.drive_url @flow.drive_url
-  api.path @flow.path
-  api.created_on @flow.created_at
-  api.updated_on @flow.updated_at
+api.array :html_pages, api_meta(total_count: @pages.size) do
+  @pages.each do |page|
+    api.html_page do
+      api.slug page.slug
+      api.name page.name
+      api.status page.status
+      api.reference page.reference
+      api.source_url page.source_url
+      api.path page.path
+      api.created_on page.created_at
+      api.updated_on page.updated_at
+    end
+  end
 end

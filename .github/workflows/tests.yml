@@ -1,7 +1,7 @@
 name: tests
 
 # Runs the plugin's unit and integration tests inside a real Redmine, the same steps as bin/test:
-# Redmine's source, the plugin in plugins/redmine_rubylode_shopify_flows, SQLite, then the plugin's test task.
+# Redmine's source, the plugin in plugins/redmine_rubylode_html_pages, SQLite, then the plugin's test task.
 on:
   push:
     branches: ["**"]
@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
-          path: redmine/plugins/redmine_rubylode_shopify_flows
+          path: redmine/plugins/redmine_rubylode_html_pages
 
       # Redmine's Gemfile picks the database gem from this file, so it has to exist before the gems are installed.
       - name: Write the database settings
@@ -55,7 +55,7 @@ jobs:
 
       - name: Run the plugin's tests
         working-directory: redmine
-        run: bundle exec rake redmine:plugins:test NAME=redmine_rubylode_shopify_flows
+        run: bundle exec rake redmine:plugins:test NAME=redmine_rubylode_html_pages
 
   # A snapshot of what a release would contain, built from the commit that just passed on main.
   package:
@@ -67,10 +67,10 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Build the zip
-        run: git archive --format=zip --prefix=redmine_rubylode_shopify_flows/ -o redmine_rubylode_shopify_flows-${{ github.sha }}.zip HEAD
+        run: git archive --format=zip --prefix=redmine_rubylode_html_pages/ -o redmine_rubylode_html_pages-${{ github.sha }}.zip HEAD
 
       - uses: actions/upload-artifact@v7
         with:
-          name: redmine_rubylode_shopify_flows-${{ github.sha }}
-          path: redmine_rubylode_shopify_flows-${{ github.sha }}.zip
+          name: redmine_rubylode_html_pages-${{ github.sha }}
+          path: redmine_rubylode_html_pages-${{ github.sha }}.zip
           retention-days: 14

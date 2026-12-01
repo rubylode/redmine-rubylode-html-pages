@@ -6,16 +6,16 @@
 services:
   redmine:
     image: redmine:7.0.2
-    container_name: redmine-rubylode-shopify-flows-dev
+    container_name: redmine-rubylode-html-pages-dev
     ports:
       - "127.0.0.1:3022:3000"
     environment:
       # The image ships without the development gems, so production is the mode it can boot in.
       RAILS_ENV: production
     volumes:
-      - .:/usr/src/redmine/plugins/redmine_rubylode_shopify_flows
-      - redmine-rubylode-shopify-flows-files:/usr/src/redmine/files
-      - redmine-rubylode-shopify-flows-sqlite:/usr/src/redmine/sqlite
+      - .:/usr/src/redmine/plugins/redmine_rubylode_html_pages
+      - redmine-rubylode-html-pages-files:/usr/src/redmine/files
+      - redmine-rubylode-html-pages-sqlite:/usr/src/redmine/sqlite
 
   test:
     build:
@@ -25,8 +25,8 @@ services:
     environment:
       RAILS_ENV: test
     volumes:
-      - .:/usr/src/redmine/plugins/redmine_rubylode_shopify_flows
+      - .:/usr/src/redmine/plugins/redmine_rubylode_html_pages
 
 volumes:
-  redmine-rubylode-shopify-flows-files:
-  redmine-rubylode-shopify-flows-sqlite:
+  redmine-rubylode-html-pages-files:
+  redmine-rubylode-html-pages-sqlite:

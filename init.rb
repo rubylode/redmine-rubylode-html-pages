@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -18,24 +18,24 @@
 # frozen_string_literal: true
 
 require 'redmine'
-require_relative 'lib/rubylode_shopify_flows/macros'
-RubylodeShopifyFlows::Macros.register
+require_relative 'lib/rubylode_html_pages/macros'
+RubylodeHtmlPages::Macros.register
 
-Redmine::Plugin.register :redmine_rubylode_shopify_flows do
-  name 'Rubylode Shopify Flows'
+Redmine::Plugin.register :redmine_rubylode_html_pages do
+  name 'Rubylode HTML Pages'
   author 'Rubylode'
   author_url 'https://github.com/rubylode'
-  url 'https://github.com/rubylode/redmine-rubylode-shopify-flows'
-  description "Shopify Flow documentation in Redmine: a list of flows per project, each with its explainer page read from the project's git repository"
+  url 'https://github.com/rubylode/redmine-rubylode-html-pages'
+  description "HTML pages in Redmine: a list of pages per project, each read from the project's git repository, shown in a sandboxed frame and embeddable in wiki pages and tickets"
   version '0.1.0'
   requires_redmine version_or_higher: '7.0.0'
 
-  project_module :shopify_flows do
-    permission :view_shopify_flows, { shopify_flows: %i[index show explainer] }
-    permission :manage_shopify_flows, { shopify_flows: %i[new create edit update destroy] }
+  project_module :html_pages do
+    permission :view_html_pages, { html_pages: %i[index show content] }
+    permission :manage_html_pages, { html_pages: %i[new create edit update destroy] }
   end
 
-  menu :project_menu, :shopify_flows,
-       { controller: 'shopify_flows', action: 'index' },
-       caption: :label_shopify_flows, after: :wiki, param: :project_id
+  menu :project_menu, :html_pages,
+       { controller: 'html_pages', action: 'index' },
+       caption: :label_html_pages, after: :wiki, param: :project_id
 end

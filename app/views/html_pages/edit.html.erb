@@ -1,0 +1,6 @@
+<h2><%= l(:label_html_page_edit) %></h2>
+
+<%= labelled_form_for @page, as: :html_page, url: project_html_page_path(@project, @page), html: { method: :put } do |f| %>
+  <%= render partial: 'form', locals: { f: f } %>
+  <%= submit_tag l(:button_save) %>
+<% end %>

@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -18,9 +18,9 @@
 # frozen_string_literal: true
 
 resources :projects, only: [] do
-  resources :shopify_flows do
+  resources :html_pages do
     member do
-      get :explainer
+      get :content
     end
   end
 end

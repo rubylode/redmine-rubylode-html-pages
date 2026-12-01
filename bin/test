@@ -6,9 +6,9 @@ Dir.chdir(File.expand_path("..", __dir__))
 
 target = ARGV.first
 runner = if target
-  "bundle exec ruby -Itest plugins/redmine_rubylode_shopify_flows/#{target}"
+  "bundle exec ruby -Itest plugins/redmine_rubylode_html_pages/#{target}"
 else
-  "bundle exec rake redmine:plugins:test NAME=redmine_rubylode_shopify_flows"
+  "bundle exec rake redmine:plugins:test NAME=redmine_rubylode_html_pages"
 end
 
 inside = <<~SH

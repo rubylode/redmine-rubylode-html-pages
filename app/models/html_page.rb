@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -17,7 +17,7 @@
 
 # frozen_string_literal: true
 
-class ShopifyFlow < ApplicationRecord
+class HtmlPage < ApplicationRecord
   STATUSES = %w[draft in_review approved outdated].freeze
 
   belongs_to :project
@@ -27,9 +27,9 @@ class ShopifyFlow < ApplicationRecord
   validates :slug, uniqueness: { scope: :project_id },
                    format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/, allow_blank: true }
   validates :status, inclusion: { in: STATUSES, allow_blank: true }
-  validates :document_number, uniqueness: { scope: :project_id }, length: { maximum: 30 }, allow_nil: true
-  validates :path, format: { with: %r{\A[a-z0-9][a-z0-9._/-]*\z}, allow_blank: true }
-  validates :drive_url, format: { with: %r{\Ahttps://(?:drive|docs)\.google\.com/\S*\z}, allow_blank: true }
+  validates :reference, uniqueness: { scope: :project_id }, length: { maximum: 30 }, allow_nil: true
+  validates :path, format: { with: %r{\A[A-Za-z0-9][A-Za-z0-9._/-]*\.html?\z}, allow_blank: true }
+  validates :source_url, format: { with: %r{\Ahttps://\S+\z}, allow_blank: true }
   validate :path_has_no_parent_reference
   validate :repository_belongs_to_project
 
@@ -45,9 +45,9 @@ class ShopifyFlow < ApplicationRecord
     repository || project&.repository
   end
 
-  # The explainer page as read from the repository, or nil when the file is missing.
-  def explainer_html
-    html = effective_repository&.cat("#{path}/explainer.html")
+  # The page as read from the repository, or nil when the file is missing.
+  def page_html
+    html = effective_repository&.cat(path)
     return nil if html.blank?
 
     html.dup.force_encoding(Encoding::UTF_8).scrub
@@ -56,8 +56,8 @@ class ShopifyFlow < ApplicationRecord
   private
 
   def blank_optional_fields_to_nil
-    self.drive_url = nil if drive_url.blank?
-    self.document_number = nil if document_number.blank?
+    self.source_url = nil if source_url.blank?
+    self.reference = nil if reference.blank?
   end
 
   def path_has_no_parent_reference

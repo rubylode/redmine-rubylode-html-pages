@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -19,42 +19,41 @@
 
 require_relative '../test_helper'
 
-class ShopifyFlowsApiTest < Redmine::ApiTest::Base
-  include ShopifyFlowsTestSupport
+class HtmlPagesApiTest < Redmine::ApiTest::Base
+  include HtmlPagesTestSupport
   fixtures(*FIXTURE_NAMES)
 
   def setup
     super
-    enable_flows
-    create_flow(document_number: 'FLOW-011', exported_on: Date.new(2026, 11, 29), status: 'approved',
-                drive_url: 'https://drive.google.com/file/d/1/view')
+    enable_pages
+    create_page(reference: 'DOC-011', status: 'approved', source_url: 'https://example.com/release-process')
   end
 
   def test_index_json_with_an_api_key
-    get '/projects/1/shopify_flows.json', headers: credentials('jsmith')
+    get '/projects/1/html_pages.json', headers: credentials('jsmith')
 
     assert_response :success
-    flows = JSON.parse(response.body)['shopify_flows']
-    assert_equal 1, flows.size
-    assert_equal 'order-tags', flows.first['slug']
-    assert_equal 'Order tags', flows.first['name']
-    assert_equal 'approved', flows.first['status']
-    assert_equal 'FLOW-011', flows.first['document_number']
-    assert_equal '2026-11-29', flows.first['exported_on']
-    assert_equal 'https://drive.google.com/file/d/1/view', flows.first['drive_url']
+    pages = JSON.parse(response.body)['html_pages']
+    assert_equal 1, pages.size
+    assert_equal 'release-process', pages.first['slug']
+    assert_equal 'Release process', pages.first['name']
+    assert_equal 'approved', pages.first['status']
+    assert_equal 'DOC-011', pages.first['reference']
+    assert_equal 'https://example.com/release-process', pages.first['source_url']
+    assert_equal 'docs/pages/release-process.html', pages.first['path']
   end
 
   def test_index_json_without_credentials_is_refused
     Project.find(1).update!(is_public: false)
-    get '/projects/1/shopify_flows.json'
+    get '/projects/1/html_pages.json'
 
     assert_response :unauthorized
   end
 
   def test_show_json
-    get '/projects/1/shopify_flows/order-tags.json', headers: credentials('jsmith')
+    get '/projects/1/html_pages/release-process.json', headers: credentials('jsmith')
 
     assert_response :success
-    assert_equal 'Order tags', JSON.parse(response.body)['shopify_flow']['name']
+    assert_equal 'Release process', JSON.parse(response.body)['html_page']['name']
   end
 end

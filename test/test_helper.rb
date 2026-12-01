@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -19,25 +19,25 @@
 
 require File.expand_path('../../../test/test_helper', __dir__)
 
-module ShopifyFlowsTestSupport
+module HtmlPagesTestSupport
   FIXTURE_NAMES = %i[projects users email_addresses user_preferences roles members member_roles enabled_modules
                      repositories wikis wiki_pages wiki_contents documents].freeze
 
-  def build_flow(attributes = {})
-    ShopifyFlow.new({ project_id: 1, name: 'Order tags', slug: 'order-tags', status: 'draft',
-                      path: 'flows/order-tags' }.merge(attributes))
+  def build_page(attributes = {})
+    HtmlPage.new({ project_id: 1, name: 'Release process', slug: 'release-process', status: 'draft',
+                   path: 'docs/pages/release-process.html' }.merge(attributes))
   end
 
-  def create_flow(attributes = {})
-    build_flow(attributes).tap(&:save!)
+  def create_page(attributes = {})
+    build_page(attributes).tap(&:save!)
   end
 
-  def enable_flows(project_id: 1, permissions: %i[view_shopify_flows manage_shopify_flows], role_id: 1)
-    Project.find(project_id).enable_module!(:shopify_flows)
+  def enable_pages(project_id: 1, permissions: %i[view_html_pages manage_html_pages], role_id: 1)
+    Project.find(project_id).enable_module!(:html_pages)
     permissions.each { |permission| Role.find(role_id).add_permission!(permission) }
   end
 
   def create_git_repository(project_id: 1)
-    Repository::Git.create!(project_id: project_id, url: '/nonexistent/flows.git', identifier: 'flows', is_default: false)
+    Repository::Git.create!(project_id: project_id, url: '/nonexistent/pages.git', identifier: 'pages', is_default: false)
   end
 end

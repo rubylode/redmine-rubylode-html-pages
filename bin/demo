@@ -8,13 +8,13 @@
 #   bin/demo down      stop it, keep the data
 #   bin/demo reset     stop it and wipe the data
 #
-# Sign in as admin / admin and open the Flows tab of the project "Demo store".
+# Sign in as admin / admin and open the HTML pages tab of the project "Demo project".
 require "net/http"
 
 ROOT = File.expand_path("..", __dir__)
 PORT = 3022
 READY_SECONDS = 300
-SEED_SCRIPT = "plugins/redmine_rubylode_shopify_flows/script/seed_demo.rb"
+SEED_SCRIPT = "plugins/redmine_rubylode_html_pages/script/seed_demo.rb"
 
 def compose(*arguments)
   system("docker", "compose", *arguments, chdir: ROOT) || abort("docker compose #{arguments.join(' ')} failed")

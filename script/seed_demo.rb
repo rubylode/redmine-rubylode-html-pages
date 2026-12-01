@@ -1,4 +1,4 @@
-# Rubylode Shopify Flows: Shopify Flow documentation pages for Redmine
+# Rubylode HTML Pages: HTML pages from the project's git repository, shown in Redmine
 # Copyright (C) 2026  Nick Gorbikoff
 #
 # This program is free software; you can redistribute it and/or
@@ -17,28 +17,29 @@
 
 # frozen_string_literal: true
 
-# Loads the demo data into the throwaway Redmine of bin/demo: a project "Demo store", a git repository of explainer
-# pages attached to it, three flows and a wiki page with the two macros. Running it again changes nothing.
+# Loads the demo data into the throwaway Redmine of bin/demo: a project "Demo project", a git repository of HTML pages
+# attached to it, three pages, a wiki start page with the two macros and an issue that embeds a page.
+# Running it again changes nothing.
 #
-#   bin/rails runner plugins/redmine_rubylode_shopify_flows/script/seed_demo.rb
+#   bin/rails runner plugins/redmine_rubylode_html_pages/script/seed_demo.rb
 require 'tmpdir'
 
-PROJECT_IDENTIFIER = 'demo-store'
-REPOSITORY_PATH = Rails.root.join('files/demo-flows.git').to_s
+PROJECT_IDENTIFIER = 'demo-project'
+REPOSITORY_PATH = Rails.root.join('files/demo-pages.git').to_s
 
 def run_git(*arguments, directory:)
   system('git', '-c', 'user.name=Demo', '-c', 'user.email=demo@example.com', *arguments,
          chdir: directory, exception: true, out: File::NULL)
 end
 
-def explainer_page(title, steps)
+def html_page(title, steps)
   items = steps.map { |step| "<li>#{step}</li>" }.join
   <<~HTML
     <!doctype html>
     <html lang="en">
     <head><meta charset="utf-8"><title>#{title}</title>
     <style>body{font:16px/1.5 system-ui,sans-serif;margin:2rem;max-width:42rem}h1{font-size:1.5rem}ol{padding-left:1.25rem}</style></head>
-    <body><h1>#{title}</h1><p>What the flow does, step by step:</p><ol>#{items}</ol></body>
+    <body><h1>#{title}</h1><ol>#{items}</ol></body>
     </html>
   HTML
 end
@@ -48,16 +49,16 @@ def build_repository
 
   Dir.mktmpdir do |working_copy|
     pages = {
-      'flows/order-tags' => explainer_page('Order tags', ['An order is created.', 'Its total is over 500.', 'The order gets the tag "large-order".']),
-      'flows/hold-orders' => explainer_page('Hold risky orders', ['An order is created.', 'Its fraud risk is high.', 'Fulfilment is put on hold and the team is told.'])
+      'docs/pages/release-process.html' => html_page('Release process', ['Update the changelog.', 'Tag the release.', 'Publish the package.']),
+      'docs/pages/architecture.html' => html_page('Architecture', ['The web app answers requests.', 'The worker runs background jobs.', 'Both read the same database.'])
     }
-    pages.each do |folder, html|
-      FileUtils.mkdir_p(File.join(working_copy, folder))
-      File.write(File.join(working_copy, folder, 'explainer.html'), html)
+    pages.each do |file, html|
+      FileUtils.mkdir_p(File.dirname(File.join(working_copy, file)))
+      File.write(File.join(working_copy, file), html)
     end
     run_git('init', '-q', '-b', 'main', directory: working_copy)
     run_git('add', '.', directory: working_copy)
-    run_git('commit', '-q', '-m', 'Explainer pages', directory: working_copy)
+    run_git('commit', '-q', '-m', 'HTML pages', directory: working_copy)
     run_git('clone', '-q', '--bare', working_copy, REPOSITORY_PATH, directory: working_copy)
   end
 end
@@ -73,25 +74,34 @@ end
 build_repository
 Setting.enabled_scm = (Setting.enabled_scm + ['Git']).uniq
 
-project = Project.create!(name: 'Demo store', identifier: PROJECT_IDENTIFIER, is_public: true,
-                          enabled_module_names: %w[shopify_flows wiki repository])
+project = Project.create!(name: 'Demo project', identifier: PROJECT_IDENTIFIER, is_public: true,
+                          enabled_module_names: %w[html_pages wiki repository issue_tracking])
 repository = Repository::Git.create!(project: project, url: REPOSITORY_PATH, is_default: true)
 repository.fetch_changesets
 
 project.reload
-ShopifyFlow.create!(project: project, name: 'Order tags', slug: 'order-tags', status: 'approved', path: 'flows/order-tags',
-                    document_number: 'FLOW-001', exported_on: Date.new(2026, 11, 20),
-                    drive_url: 'https://drive.google.com/file/d/demo-order-tags/view')
-ShopifyFlow.create!(project: project, name: 'Hold risky orders', slug: 'hold-orders', status: 'in_review',
-                    path: 'flows/hold-orders', document_number: 'FLOW-002')
-ShopifyFlow.create!(project: project, name: 'Welcome email', slug: 'welcome-email', status: 'draft',
-                    path: 'flows/welcome-email')
+HtmlPage.create!(project: project, name: 'Release process', slug: 'release-process', status: 'approved',
+                 path: 'docs/pages/release-process.html', reference: 'DOC-001',
+                 source_url: 'https://example.com/release-process')
+HtmlPage.create!(project: project, name: 'Architecture', slug: 'architecture', status: 'in_review',
+                 path: 'docs/pages/architecture.html')
+HtmlPage.create!(project: project, name: 'Onboarding', slug: 'onboarding', status: 'draft',
+                 path: 'docs/pages/onboarding.html')
 
+admin = User.find_by(login: 'admin')
 wiki = project.wiki || Wiki.create!(project: project, start_page: 'Wiki')
 page = WikiPage.new(wiki: wiki, title: 'Wiki')
-page.content = WikiContent.new(page: page, author: User.find_by(login: 'admin'),
-                               text: "h1. Flows\n\n{{shopify_flows}}\n\nh2. One flow\n\n{{shopify_flow(order-tags)}}\n")
+page.content = WikiContent.new(page: page, author: admin,
+                               text: "h1. Pages\n\n{{html_pages}}\n\nh2. One page\n\n{{html_page(release-process)}}\n")
 page.save!
 
-puts "Demo built: project \"Demo store\" at /projects/#{PROJECT_IDENTIFIER}/shopify_flows (sign in as admin / admin). " \
-     '"Welcome email" has no explainer page yet, to show the missing state.'
+# A fresh Redmine has no workflow data, so the ticket needs a status, a priority and a tracker of its own.
+status = IssueStatus.first || IssueStatus.create!(name: 'New')
+priority = IssuePriority.first || IssuePriority.create!(name: 'Normal')
+tracker = Tracker.first || Tracker.create!(name: 'Task', default_status: status)
+project.trackers << tracker unless project.trackers.include?(tracker)
+Issue.create!(project: project, tracker: tracker, status: status, priority: priority, author: admin, subject: 'Review the architecture page',
+              description: "Please read the page and comment.\n\n{{html_page(architecture)}}\n")
+
+puts "Demo built: project \"Demo project\" at /projects/#{PROJECT_IDENTIFIER}/html_pages (sign in as admin / admin). " \
+     '"Onboarding" points at a file that does not exist, to show the missing state.'
