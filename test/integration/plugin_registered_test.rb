@@ -22,4 +22,9 @@ class RubylodeShopifyFlowsPluginRegisteredTest < Redmine::IntegrationTest
     plugin = Redmine::Plugin.find(:redmine_rubylode_shopify_flows)
     assert_equal "Rubylode Shopify Flows", plugin.name
   end
+
+  # Production eager-loads the plugin's lib/, where each file must define the constant its path names.
+  test "the plugin's code eager-loads as production does" do
+    assert_nothing_raised { Rails.autoloaders.main.eager_load_dir(File.expand_path("../../lib", __dir__)) }
+  end
 end

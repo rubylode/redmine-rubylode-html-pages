@@ -18,7 +18,7 @@
 # frozen_string_literal: true
 
 require 'redmine'
-require_relative 'lib/redmine_rubylode_shopify_flows/macros'
+require_relative 'lib/rubylode_shopify_flows/macros'
 RubylodeShopifyFlows::Macros.register
 
 Redmine::Plugin.register :redmine_rubylode_shopify_flows do
