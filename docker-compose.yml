@@ -1,0 +1,12 @@
+# The test image for the plugin, a Redmine 7 with its test gems. Not a real tracker.
+# Tests: ruby bin/test (runs the "test" service below)
+services:
+  test:
+    build:
+      context: .
+      dockerfile: docker/test.Dockerfile
+    profiles: ["test"]
+    environment:
+      RAILS_ENV: test
+    volumes:
+      - .:/usr/src/redmine/plugins/redmine_rubylode_shopify_flows

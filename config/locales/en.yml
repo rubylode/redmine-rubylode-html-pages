@@ -1,0 +1,33 @@
+en:
+  project_module_shopify_flows: Rubylode Shopify Flows
+  permission_view_shopify_flows: View Shopify flows
+  permission_manage_shopify_flows: Manage Shopify flows
+  label_shopify_flows: Flows
+  label_shopify_flow_new: New flow
+  label_shopify_flow_edit: Edit flow
+  label_shopify_flow_pdf: PDF
+  field_shopify_flow: Flow
+  field_document_number: Document ID
+  field_exported_on: Exported
+  field_drive: Drive
+  field_drive_url: Drive URL
+  field_path: Folder in the repository
+  field_slug: Slug
+  shopify_flow_status_draft: Draft
+  shopify_flow_status_in_review: In review
+  shopify_flow_status_approved: Approved
+  shopify_flow_status_outdated: Outdated
+  text_shopify_flows_not_allowed: You are not allowed to see the Shopify flows of this project.
+  text_shopify_flow_not_found: "No flow named %{name}."
+  text_shopify_flow_default_repository: "(the project's default repository)"
+  activerecord:
+    attributes:
+      shopify_flow:
+        name: Name
+        slug: Slug
+        status: Status
+        path: Folder in the repository
+        repository_id: Repository
+        document_number: Document ID
+        exported_on: Exported
+        drive_url: Drive URL

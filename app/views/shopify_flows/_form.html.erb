@@ -1,0 +1,11 @@
+<%= error_messages_for 'flow' %>
+<div class="box tabular">
+  <p><%= f.text_field :name, required: true, size: 60 %></p>
+  <p><%= f.text_field :slug, required: true, size: 40 %></p>
+  <p><%= f.select :status, ShopifyFlow::STATUSES.map { |status| [l("shopify_flow_status_#{status}"), status] } %></p>
+  <p><%= f.text_field :path, required: true, size: 60 %></p>
+  <p><%= f.select :repository_id, @project.repositories.map { |repository| [repository.name, repository.id] }, include_blank: l(:text_shopify_flow_default_repository) %></p>
+  <p><%= f.text_field :document_number, size: 15 %></p>
+  <p><%= f.date_field :exported_on %></p>
+  <p><%= f.text_field :drive_url, size: 80 %></p>
+</div>

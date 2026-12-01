@@ -1,0 +1,26 @@
+<% if flows.empty? %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% else %>
+  <table class="list shopify-flows">
+    <thead>
+      <tr>
+        <th><%= l(:field_shopify_flow) %></th>
+        <th><%= l(:field_status) %></th>
+        <th><%= l(:field_document_number) %></th>
+        <th><%= l(:field_exported_on) %></th>
+        <th><%= l(:field_drive) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% flows.each do |flow| %>
+        <tr class="<%= cycle('odd', 'even') %>">
+          <td class="name"><%= link_to flow.name, project_shopify_flow_path(project, flow) %></td>
+          <td class="status"><%= shopify_flow_status_label(flow) %></td>
+          <td class="document-number"><%= flow.document_number %></td>
+          <td class="exported-on"><%= shopify_flow_exported(flow) %></td>
+          <td class="drive"><%= shopify_flow_drive_link(flow) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

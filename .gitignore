@@ -1,0 +1,8 @@
+.DS_Store
+*.log
+tmp/
+log/
+coverage/
+node_modules/
+.env
+.overmind.sock

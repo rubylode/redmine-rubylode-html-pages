@@ -1,0 +1,6 @@
+<h2><%= l(:label_shopify_flow_edit) %></h2>
+
+<%= labelled_form_for @flow, as: :shopify_flow, url: project_shopify_flow_path(@project, @flow), html: { method: :put } do |f| %>
+  <%= render partial: 'form', locals: { f: f } %>
+  <%= submit_tag l(:button_save) %>
+<% end %>
