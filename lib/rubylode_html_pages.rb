@@ -18,6 +18,25 @@
 # frozen_string_literal: true
 
 module RubylodeHtmlPages
+  # Scripts run, but in an opaque origin: never add allow-same-origin, which together with allow-scripts lets a page
+  # lift its own sandbox and reach Redmine, its cookies and its session.
+  FRAME_SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox'
+
+  # The page tells the Redmine page around it how tall it is, so the frame can grow to fit instead of scrolling.
+  HEIGHT_REPORTER = <<~HTML.delete("\n")
+    <script>(function () {
+    function report() { parent.postMessage({ rubylodeHtmlPageHeight: Math.ceil(document.documentElement.scrollHeight) }, '*'); }
+    addEventListener('load', report);
+    if (window.ResizeObserver) { new ResizeObserver(report).observe(document.documentElement); }
+    })();</script>
+  HTML
+
+  def self.with_height_reporter(html)
+    closing_body = html.rindex(%r{</body>}i)
+    return html + HEIGHT_REPORTER if closing_body.nil?
+
+    html.dup.insert(closing_body, HEIGHT_REPORTER)
+  end
   # The name shown in the project menu and as the page title: the administrator's setting, or the locale default.
   def self.label
     settings = Setting.plugin_redmine_rubylode_html_pages || {}

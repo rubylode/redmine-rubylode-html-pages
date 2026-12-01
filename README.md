@@ -28,7 +28,8 @@ Contents:
 
 - The list of pages is stored in the Redmine database (table `html_pages`).
 - The HTML of a page is a file in a git repository that is attached to the Redmine project. Redmine's own repository mirror does the reading.
-- The page is shown in a sandboxed iframe. A page whose file is missing gives a 404. A repository that cannot be read gives a 503 with a one-line message.
+- The page is shown in a sandboxed iframe that grows to the height of the page, so a long page scrolls with Redmine instead of inside a box. A page whose file is missing gives a 404. A repository that cannot be read gives a 503 with a one-line message.
+- A page should carry everything it needs: CSS in `<style>` or `style=""`, images inline (SVG, or `data:` URLs) or from a full `https://` address, fonts from a web font service. Its own JavaScript runs too. A relative link to a file next to the page (`<img src="diagram.png">`) does not work yet.
 - An "HTML pages" tab in the project menu, after Wiki, with the list, one view per page, and forms to add, edit and delete pages.
 - Two macros for wiki pages, tickets and the other places Redmine formats text, and a JSON API.
 
@@ -95,7 +96,8 @@ The list is `{"html_pages": [...]}`. Each page has `slug`, `name`, `status`, `re
 
 ## Security
 
-- The page is served from `/projects/<project>/html_pages/<slug>/content` with `Content-Security-Policy: sandbox allow-popups allow-popups-to-escape-sandbox` and `X-Content-Type-Options: nosniff`, and the iframe carries the same sandbox. Scripts in a page cannot reach Redmine, its cookies or its session.
+- The page is served from `/projects/<project>/html_pages/<slug>/content` with `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox` and `X-Content-Type-Options: nosniff`, and the iframe carries the same sandbox. Scripts in a page run, but in an origin of their own: never `allow-same-origin`, so they cannot reach Redmine, its cookies or its session, and they cannot navigate the Redmine tab.
+- The plugin adds one small script to each page that sends its height to the Redmine page around it (`postMessage`). The Redmine page only resizes the frame the message came from and caps the height at 50,000 pixels.
 - The path is checked on save: no `..`, no leading `/`, only `.html` and `.htm` files. The file is read through Redmine's repository, so it cannot leave the repository.
 - The source link has to start with `https://`, so `javascript:` links are refused.
 - Viewing needs the "View HTML pages" permission on the project, in the list, the page, the macros and the API alike.

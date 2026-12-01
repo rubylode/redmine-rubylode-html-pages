@@ -1,0 +1,19 @@
+<%# 80vh until the page reports its height; stays there if the page's script never runs. %>
+<iframe class="html-page-frame"
+        src="<%= content_project_html_page_path(project, page) %>"
+        sandbox="<%= RubylodeHtmlPages::FRAME_SANDBOX %>"
+        title="<%= page.name %>"
+        style="width: 100%; height: 80vh; border: 1px solid #ccc;"></iframe>
+<%= javascript_tag(nonce: true) do %>
+  if (!window.rubylodeHtmlPagesListening) {
+    window.rubylodeHtmlPagesListening = true;
+    window.addEventListener('message', function (event) {
+      var height = event.data && event.data.rubylodeHtmlPageHeight;
+      if (typeof height !== 'number') { return; }
+      document.querySelectorAll('iframe.html-page-frame').forEach(function (frame) {
+        // Only a frame of ours sizes itself; the cap stops a page whose height follows the frame from growing forever.
+        if (frame.contentWindow === event.source) { frame.style.height = Math.min(Math.max(height, 50), 50000) + 'px'; }
+      });
+    });
+  }
+<% end %>

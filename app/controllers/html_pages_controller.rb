@@ -45,9 +45,9 @@ class HtmlPagesController < ApplicationController
     html = @page.page_html
     return render_404 if html.nil?
 
-    response.headers['Content-Security-Policy'] = 'sandbox allow-popups allow-popups-to-escape-sandbox'
+    response.headers['Content-Security-Policy'] = "sandbox #{RubylodeHtmlPages::FRAME_SANDBOX}"
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    render html: html.html_safe, layout: false, content_type: 'text/html'
+    render html: RubylodeHtmlPages.with_height_reporter(html).html_safe, layout: false, content_type: 'text/html'
   rescue Redmine::Scm::Adapters::CommandFailed
     render plain: 'The repository could not be read. Try again later.', status: :service_unavailable
   end

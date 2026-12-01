@@ -57,8 +57,9 @@ class HtmlPagesMacrosTest < Redmine::IntegrationTest
     get "/projects/ecookbook/wiki/#{page.title}"
 
     assert_response :success
-    assert_select 'div.html-page iframe[sandbox="allow-popups allow-popups-to-escape-sandbox"]' \
+    assert_select 'div.html-page iframe.html-page-frame[sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"]' \
                   '[src="/projects/ecookbook/html_pages/release-process/content"]'
+    assert_includes response.body, 'rubylodeHtmlPageHeight'
     assert_select 'p.html-page-meta', text: /Release process/
   end
 

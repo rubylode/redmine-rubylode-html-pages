@@ -23,7 +23,8 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
   include HtmlPagesTestSupport
   fixtures(*FIXTURE_NAMES)
 
-  CSP = 'sandbox allow-popups allow-popups-to-escape-sandbox'
+  SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox'
+  CSP = "sandbox #{SANDBOX}"
 
   def setup
     enable_pages
@@ -114,9 +115,17 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     get :show, params: { project_id: 1, id: 'release-process' }
 
     assert_response :success
-    assert_select 'iframe[sandbox="allow-popups allow-popups-to-escape-sandbox"][src=?]',
+    assert_select 'iframe.html-page-frame[sandbox=?][src=?]', SANDBOX,
                   '/projects/ecookbook/html_pages/release-process/content'
     assert_select 'a[href*="/repository/"]'
+    assert_includes response.body, 'rubylodeHtmlPageHeight'
+  end
+
+  # allow-same-origin next to allow-scripts would let a page script lift the sandbox and reach Redmine.
+  def test_show_never_gives_the_frame_the_same_origin
+    get :show, params: { project_id: 1, id: 'release-process' }
+
+    assert_not_includes css_select('iframe').first['sandbox'], 'allow-same-origin'
   end
 
   def test_show_of_an_unknown_slug_is_404
@@ -133,7 +142,8 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     assert_equal CSP, response.headers['Content-Security-Policy']
     assert_equal 'nosniff', response.headers['X-Content-Type-Options']
     assert_equal 'text/html', response.media_type
-    assert_equal '<h1>Release process</h1>', response.body
+    assert response.body.start_with?('<h1>Release process</h1>')
+    assert_includes response.body, 'rubylodeHtmlPageHeight'
   end
 
   def test_content_reads_through_the_repository
@@ -143,7 +153,7 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     get :content, params: { project_id: 1, id: 'release-process' }
 
     assert_response :success
-    assert_equal '<p>From git</p>', response.body
+    assert response.body.start_with?('<p>From git</p><script>')
   end
 
   def test_missing_file_is_404
