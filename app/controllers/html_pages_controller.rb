@@ -21,13 +21,26 @@ class HtmlPagesController < ApplicationController
   helper :html_pages
   menu_item :html_pages
 
+  # The columns the list can be sorted by; the name breaks ties.
+  SORTABLE_COLUMNS = {
+    'name' => 'html_pages.name',
+    'status' => ['html_pages.status', 'html_pages.name'],
+    'reference' => ['html_pages.reference', 'html_pages.name'],
+    'exported_on' => ['html_pages.exported_on', 'html_pages.name']
+  }.freeze
+
   before_action :find_project_by_project_id, :authorize
   before_action :find_page, only: %i[show content edit update destroy]
+
+  helper :sort
+  include SortHelper
 
   accept_api_auth :index, :show
 
   def index
-    @pages = HtmlPage.where(project_id: @project.id).sorted.to_a
+    sort_init 'name', 'asc'
+    sort_update SORTABLE_COLUMNS
+    @pages = HtmlPage.where(project_id: @project.id).order(sort_clause).to_a
     respond_to do |format|
       format.html
       format.api

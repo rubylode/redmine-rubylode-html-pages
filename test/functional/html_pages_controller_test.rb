@@ -246,6 +246,30 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     assert_select 'ul.html-page-details li', text: /Exported on: #{Regexp.escape(format_date(Date.new(2026, 11, 20)))}/
   end
 
+  def test_index_sorts_by_name_ascending_by_default
+    get :index, params: { project_id: 1 }
+
+    assert_equal ['Architecture', 'Release process'], css_select('td.name').map { |cell| cell.text.strip }
+  end
+
+  def test_index_sorts_by_the_export_date_descending
+    @page.update!(exported_on: '2026-11-20')
+    HtmlPage.find_by(slug: 'architecture').update!(exported_on: '2026-11-25')
+    create_page(name: 'Undated', slug: 'undated', path: 'docs/undated.html')
+    get :index, params: { project_id: 1, sort: 'exported_on:desc' }
+
+    assert_equal ['Architecture', 'Release process', 'Undated'], css_select('td.name').map { |cell| cell.text.strip }
+    assert_select 'th a.sort.desc', text: /Exported on/
+  end
+
+  def test_index_has_sortable_headers
+    get :index, params: { project_id: 1 }
+
+    %w[name status reference exported_on].each do |column|
+      assert_select 'table.html-pages th a[href*=?]', "sort=#{column}"
+    end
+  end
+
   def test_edit_and_update
     get :edit, params: { project_id: 1, id: 'release-process' }
     assert_response :success

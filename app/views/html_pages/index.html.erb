@@ -5,4 +5,4 @@
 <% html_title RubylodeHtmlPages.label %>
 <h2><%= RubylodeHtmlPages.label %></h2>
 
-<%= render partial: 'html_pages/table', locals: { pages: @pages, project: @project } %>
+<%= render partial: 'html_pages/table', locals: { pages: @pages, project: @project, sortable: true } %>

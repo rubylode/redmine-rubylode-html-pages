@@ -1,13 +1,22 @@
+<%# sortable: only the project's own list page has the sort state that sort_header_tag needs; the macro gets plain headers. %>
+<% sortable = local_assigns.fetch(:sortable, false) %>
 <% if pages.empty? %>
   <p class="nodata"><%= l(:label_no_data) %></p>
 <% else %>
   <table class="list html-pages">
     <thead>
       <tr>
-        <th><%= l(:field_html_page) %></th>
-        <th><%= l(:field_status) %></th>
-        <th><%= l(:field_reference) %></th>
-        <th><%= l(:field_exported_on) %></th>
+        <% if sortable %>
+          <%= sort_header_tag 'name', caption: l(:field_html_page) %>
+          <%= sort_header_tag 'status', caption: l(:field_status) %>
+          <%= sort_header_tag 'reference', caption: l(:field_reference) %>
+          <%= sort_header_tag 'exported_on', caption: l(:field_exported_on) %>
+        <% else %>
+          <th><%= l(:field_html_page) %></th>
+          <th><%= l(:field_status) %></th>
+          <th><%= l(:field_reference) %></th>
+          <th><%= l(:field_exported_on) %></th>
+        <% end %>
         <th><%= l(:field_source_url) %></th>
       </tr>
     </thead>
