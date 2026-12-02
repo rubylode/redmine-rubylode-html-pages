@@ -17,6 +17,8 @@
 
 # frozen_string_literal: true
 
+require 'digest'
+
 module RubylodeHtmlPages
   # Scripts run, but in an opaque origin: never add allow-same-origin, which together with allow-scripts lets a page
   # lift its own sandbox and reach Redmine, its cookies and its session.
@@ -31,13 +33,18 @@ module RubylodeHtmlPages
     })();</script>
   HTML
 
-  # With a nonce the reporter's script tag carries it, so it still runs under a policy that blocks every other script.
-  def self.with_height_reporter(html, nonce: nil)
-    reporter = nonce ? HEIGHT_REPORTER.sub('<script>') { %(<script nonce="#{nonce}">) } : HEIGHT_REPORTER
-    closing_body = html.rindex(%r{</body>}i)
-    return html + reporter if closing_body.nil?
+  # The policy allows the reporter by the hash of its text, not by a nonce: the reporter is spliced into markup the page
+  # controls, and a page that ends inside an open tag would take a nonce for its own script. A hash allows only this text.
+  def self.height_reporter_script_source
+    script_text = HEIGHT_REPORTER.delete_prefix('<script>').delete_suffix('</script>')
+    "'sha256-#{Digest::SHA256.base64digest(script_text)}'"
+  end
 
-    html.dup.insert(closing_body, reporter)
+  def self.with_height_reporter(html)
+    closing_body = html.rindex(%r{</body>}i)
+    return html + HEIGHT_REPORTER if closing_body.nil?
+
+    html.dup.insert(closing_body, HEIGHT_REPORTER)
   end
 
   # The name shown in the project menu and as the page title: the administrator's setting, or the locale default.

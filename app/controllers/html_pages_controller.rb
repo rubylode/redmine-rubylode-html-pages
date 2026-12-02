@@ -58,10 +58,9 @@ class HtmlPagesController < ApplicationController
     html = @page.page_html
     return render_404 if html.nil?
 
-    nonce = RubylodeHtmlPages.page_scripts_enabled? ? nil : SecureRandom.base64(18)
-    response.headers['Content-Security-Policy'] = content_security_policy(nonce)
+    response.headers['Content-Security-Policy'] = content_security_policy
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    render html: RubylodeHtmlPages.with_height_reporter(html, nonce: nonce).html_safe, layout: false, content_type: 'text/html'
+    render html: RubylodeHtmlPages.with_height_reporter(html).html_safe, layout: false, content_type: 'text/html'
   rescue Redmine::Scm::Adapters::CommandFailed
     render plain: 'The repository could not be read. Try again later.', status: :service_unavailable
   end
@@ -100,11 +99,15 @@ class HtmlPagesController < ApplicationController
 
   private
 
-  # Scripts off: only the plugin's own height reporter, which carries the nonce, may run. The page's scripts, inline
-  # handlers and javascript: links are blocked by the browser. The sandbox is the same in both modes.
-  def content_security_policy(nonce)
+  # Scripts off: only the plugin's own height reporter may run. The page's scripts, inline handlers and javascript:
+  # links are blocked, and so are frames and objects, which would load another document with no such policy, and a
+  # <base> that would move where the page's links go. The sandbox is the same in both modes.
+  def content_security_policy
     policy = "sandbox #{RubylodeHtmlPages::FRAME_SANDBOX}"
-    nonce ? "#{policy}; script-src 'nonce-#{nonce}'" : policy
+    return policy if RubylodeHtmlPages.page_scripts_enabled?
+
+    "#{policy}; script-src #{RubylodeHtmlPages.height_reporter_script_source}; " \
+      "object-src 'none'; frame-src 'none'; base-uri 'none'"
   end
 
   def find_page

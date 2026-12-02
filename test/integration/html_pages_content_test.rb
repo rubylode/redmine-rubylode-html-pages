@@ -34,10 +34,9 @@ class HtmlPagesContentTest < Redmine::IntegrationTest
     get '/projects/ecookbook/html_pages/release-process/content'
 
     assert_response :success
-    nonce = response.headers['Content-Security-Policy'][/script-src 'nonce-([^']+)'/, 1]
-    assert_not_nil nonce, response.headers['Content-Security-Policy']
-    assert_equal "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; script-src 'nonce-#{nonce}'",
+    assert_equal "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; " \
+                 "script-src 'sha256-5CEDDW71p2S0PcnbFpWyDV7AkRMq9hRf7pIHksyXwDg='; " \
+                 "object-src 'none'; frame-src 'none'; base-uri 'none'",
                  response.headers['Content-Security-Policy']
-    assert_includes response.body, %(<script nonce="#{nonce}">)
   end
 end

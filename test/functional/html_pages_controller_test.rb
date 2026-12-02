@@ -25,7 +25,10 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
 
   SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox'
   CSP = "sandbox #{SANDBOX}"
-  NONCE_PATTERN = /script-src 'nonce-([A-Za-z0-9+\/=_-]{16,})'/
+  # Scripts off: only the height reporter runs, allowed by the hash of its text, and the page cannot load another
+  # document (frame, object) or move its links' base.
+  SCRIPTS_OFF_CSP = "sandbox #{SANDBOX}; script-src 'sha256-5CEDDW71p2S0PcnbFpWyDV7AkRMq9hRf7pIHksyXwDg='; " \
+                    "object-src 'none'; frame-src 'none'; base-uri 'none'"
 
   def setup
     enable_pages
@@ -147,26 +150,22 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     assert_includes response.body, 'rubylodeHtmlPageHeight'
   end
 
-  def test_content_blocks_page_scripts_by_default_with_a_nonce_for_the_height_reporter
+  def test_content_blocks_page_scripts_frames_and_objects_by_default
     HtmlPage.any_instance.stubs(:page_html).returns('<h1>Release process</h1><script>alert(1)</script>')
     get :content, params: { project_id: 1, id: 'release-process' }
 
-    header = response.headers['Content-Security-Policy']
-    nonce = header[NONCE_PATTERN, 1]
-    assert_not_nil nonce, header
-    assert_equal "sandbox #{SANDBOX}; script-src 'nonce-#{nonce}'", header
-    assert_includes response.body, %(<script nonce="#{nonce}">)
+    assert_equal SCRIPTS_OFF_CSP, response.headers['Content-Security-Policy']
     assert_includes response.body, '<script>alert(1)</script>'
   end
 
-  def test_content_uses_a_new_nonce_for_every_response
-    HtmlPage.any_instance.stubs(:page_html).returns('<h1>Release process</h1>')
+  # A page that ends inside an open tag swallows the reporter's opening tag as attributes. With a nonce that would
+  # hand the page's own script the key; a hash allows only the reporter's exact text, so there is nothing to take.
+  def test_content_gives_a_page_ending_in_an_open_tag_nothing_that_allows_its_script
+    HtmlPage.any_instance.stubs(:page_html).returns('<script src="https://scripts.example.com/x.js"')
     get :content, params: { project_id: 1, id: 'release-process' }
-    first_nonce = response.headers['Content-Security-Policy'][NONCE_PATTERN, 1]
-    get :content, params: { project_id: 1, id: 'release-process' }
-    second_nonce = response.headers['Content-Security-Policy'][NONCE_PATTERN, 1]
 
-    assert_not_equal first_nonce, second_nonce
+    assert_equal SCRIPTS_OFF_CSP, response.headers['Content-Security-Policy']
+    assert_not_includes response.body, 'nonce'
   end
 
   def test_content_with_page_scripts_on_sends_no_script_source_and_no_nonce
@@ -189,7 +188,8 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     end
   end
 
-  def test_content_reads_through_the_repository    repository = create_git_repository
+  def test_content_reads_through_the_repository
+    repository = create_git_repository
     @page.update!(repository_id: repository.id)
     Repository::Git.any_instance.stubs(:cat).with('docs/pages/release-process.html').returns('<p>From git</p>')
     get :content, params: { project_id: 1, id: 'release-process' }

@@ -71,7 +71,7 @@ To remove it: `bundle exec rake redmine:plugins:migrate NAME=redmine_rubylode_ht
 Go to Administration, Plugins, Rubylode HTML Pages, Configure.
 
 - **Menu and page title.** XX a name in "Menu and page title" (for example "Runbooks"). Leave it empty for the default.
-- **Run JavaScript in pages.** Off by default. Off, a page's own scripts, inline handlers (`onclick=""`) and `javascript:` links are blocked and the page is still shown and still resizes. On, they run in the page's sandboxed frame. Turn it on only when everyone who can push to the repositories is trusted, and after an upgrade from 1.0.0 for pages that need their scripts.
+- **Run JavaScript in pages.** Off by default. Off, a page's own scripts, inline handlers (`onclick=""`) and `javascript:` links are blocked, and so are frames and objects inside a page (an embedded video, for example); the page is still shown and still resizes. On, they run in the page's sandboxed frame. Turn it on only when everyone who can push to the repositories is trusted, and after an upgrade from 1.0.0 for pages that need their scripts.
 
 ## Repository layout
 
@@ -145,7 +145,7 @@ box that sends what is typed to somebody else. Only the review of what goes into
 
 ### How it works
 
-- The page is served from `/projects/<project>/html_pages/<slug>/content` with `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox` and `X-Content-Type-Options: nosniff`, and the iframe carries the same sandbox. With "Run JavaScript in pages" off (the default) the header also has `script-src 'nonce-...'` with a fresh random nonce per response: only the plugin's height script carries it, so the page's own scripts, inline handlers and `javascript:` links are blocked. Forms stay blocked by the sandbox in both modes. With it on, scripts in a page run, but in an origin of their own: never `allow-same-origin`, so they cannot reach Redmine, its cookies or its session, and they cannot navigate the Redmine tab.
+- The page is served from `/projects/<project>/html_pages/<slug>/content` with `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox` and `X-Content-Type-Options: nosniff`, and the iframe carries the same sandbox. With "Run JavaScript in pages" off (the default) the header also has `script-src 'sha256-...'`, the hash of the plugin's height script, so only that exact script runs and the page's own scripts, inline handlers and `javascript:` links are blocked. It also has `object-src 'none'; frame-src 'none'; base-uri 'none'`: a frame or object inside a page would load another document whose scripts run, so those are blocked too, and so is `<base>`. Forms stay blocked by the sandbox in both modes. With it on, scripts in a page run, but in an origin of their own: never `allow-same-origin`, so they cannot reach Redmine, its cookies or its session, and they cannot navigate the Redmine tab.
 - The plugin adds one small script to each page that sends its height to the Redmine page around it (`postMessage`). The Redmine page only resizes the frame the message came from and caps the height at 50,000 pixels.
 - The path is checked on save: no `..`, no leading `/`, only `.html` and `.htm` files. The file is read through Redmine's repository, so it cannot leave the repository.
 - The source link has to start with `https://`, so `javascript:` links are refused.

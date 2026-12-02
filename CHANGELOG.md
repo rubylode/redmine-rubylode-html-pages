@@ -14,7 +14,7 @@ Upgrading: one migration adds the `exported_on` column, so run `bundle exec rake
 
 ### Changed
 
-- A page's own scripts, inline handlers and `javascript:` links are blocked unless "Run JavaScript in pages" is on. The plugin's height script still runs, so the frame still resizes. The sandbox is unchanged.
+- A page's own scripts, inline handlers and `javascript:` links are blocked unless "Run JavaScript in pages" is on. So are frames and objects inside a page (an embedded video, for example), which would load another document whose scripts run, and `<base>`. The plugin's height script still runs, allowed by the hash of its text, so the frame still resizes. The sandbox is unchanged.
 
 ## [1.0.0] - 2026-12-01
 

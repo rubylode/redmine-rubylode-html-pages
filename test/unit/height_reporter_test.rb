@@ -20,15 +20,8 @@
 require_relative '../test_helper'
 
 class HeightReporterTest < ActiveSupport::TestCase
-  def test_carries_the_nonce_when_one_is_given
-    html = RubylodeHtmlPages.with_height_reporter('<body></body>', nonce: 'abc123')
-
-    assert_includes html, '<script nonce="abc123">'
-    assert_not_includes html, '<script>'
-  end
-
-  def test_has_no_nonce_attribute_without_one
-    assert_not_includes RubylodeHtmlPages.with_height_reporter('<body></body>'), 'nonce'
+  def test_script_source_is_the_hash_of_the_reporter_text
+    assert_equal "'sha256-5CEDDW71p2S0PcnbFpWyDV7AkRMq9hRf7pIHksyXwDg='", RubylodeHtmlPages.height_reporter_script_source
   end
 
   def test_page_scripts_are_enabled_only_by_the_setting_value_1
