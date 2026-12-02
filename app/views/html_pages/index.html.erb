@@ -2,7 +2,24 @@
   <%= link_to l(:label_html_page_new), new_project_html_page_path(@project), class: 'icon icon-add' if User.current.allowed_to?(:manage_html_pages, @project) %>
 </div>
 
-<% html_title RubylodeHtmlPages.label %>
-<h2><%= RubylodeHtmlPages.label %></h2>
+<% title = @query.new_record? ? RubylodeHtmlPages.label : @query.name %>
+<% html_title title %>
+<h2><%= title %></h2>
+<%= content_tag('p', @query.description, class: 'subtitle') if @query.persisted? && @query.description.present? %>
 
-<%= render partial: 'html_pages/table', locals: { pages: @pages, project: @project, sortable: true } %>
+<%= form_tag(project_html_pages_path(@project), method: :get, id: 'query_form') do %>
+  <%= render partial: 'queries/query_form' %>
+<% end %>
+
+<% if @query.valid? %>
+  <% if @pages.empty? %>
+    <p class="nodata"><%= l(:label_no_data) %></p>
+  <% else %>
+    <%= render partial: 'html_pages/list', locals: { pages: @pages, query: @query } %>
+    <span class="pagination"><%= pagination_links_full @page_paginator, @page_count %></span>
+  <% end %>
+<% end %>
+
+<% content_for :sidebar do %>
+  <%= render_sidebar_queries(HtmlPageQuery, @project) %>
+<% end %>

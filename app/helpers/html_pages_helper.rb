@@ -22,6 +22,16 @@ module HtmlPagesHelper
     l("html_page_status_#{page.status}")
   end
 
+  # A cell of the page list: the name links to the page, the status shows its label, the source link opens outside.
+  def html_page_column_content(column, page)
+    case column.name
+    when :name then link_to page.name, project_html_page_path(page.project, page)
+    when :status then html_page_status_label(page)
+    when :source_url then html_page_source_link(page)
+    else column_content(column, page)
+    end
+  end
+
   def html_page_source_link(page)
     return '' if page.source_url.blank?
 

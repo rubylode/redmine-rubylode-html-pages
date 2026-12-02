@@ -21,29 +21,28 @@ class HtmlPagesController < ApplicationController
   helper :html_pages
   menu_item :html_pages
 
-  # The columns the list can be sorted by; the name breaks ties.
-  SORTABLE_COLUMNS = {
-    'name' => 'html_pages.name',
-    'status' => ['html_pages.status', 'html_pages.name'],
-    'reference' => ['html_pages.reference', 'html_pages.name'],
-    'exported_on' => ['html_pages.exported_on', 'html_pages.name']
-  }.freeze
-
   before_action :find_project_by_project_id, :authorize
   before_action :find_page, only: %i[show content edit update destroy]
 
+  helper :queries
+  include QueriesHelper
   helper :sort
   include SortHelper
 
   accept_api_auth :index, :show
 
   def index
-    sort_init 'name', 'asc'
-    sort_update SORTABLE_COLUMNS
-    @pages = HtmlPage.where(project_id: @project.id).order(sort_clause).to_a
+    retrieve_query(HtmlPageQuery, !api_request?)
+    return render_query_errors unless @query.valid?
+
+    scope = @query.results_scope
     respond_to do |format|
-      format.html
-      format.api
+      format.html do
+        @page_count = scope.count
+        @page_paginator = Paginator.new(@page_count, per_page_option, params['page'])
+        @pages = scope.limit(@page_paginator.per_page).offset(@page_paginator.offset).to_a
+      end
+      format.api { @pages = scope.to_a }
     end
   end
 
@@ -98,6 +97,17 @@ class HtmlPagesController < ApplicationController
   end
 
   private
+
+  # A filter that does not validate (a bad date, say) shows the list page with the errors, as Issues does.
+  def render_query_errors
+    respond_to do |format|
+      format.html do
+        @pages = []
+        render :index
+      end
+      format.api { render_validation_errors(@query) }
+    end
+  end
 
   # Scripts off: only the plugin's own height reporter may run. The page's scripts, inline handlers and javascript:
   # links are blocked, and so are frames and objects, which would load another document with no such policy, and a
