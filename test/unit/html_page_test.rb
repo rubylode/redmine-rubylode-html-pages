@@ -30,6 +30,19 @@ class HtmlPageTest < ActiveSupport::TestCase
     assert_equal 'draft', page.status
   end
 
+  def test_the_export_date_is_optional
+    page = build_page(exported_on: nil)
+
+    assert page.save, page.errors.full_messages.to_sentence
+    assert_nil page.reload.exported_on
+  end
+
+  def test_the_export_date_is_stored
+    page = create_page(exported_on: '2026-11-20')
+
+    assert_equal Date.new(2026, 11, 20), page.reload.exported_on
+  end
+
   def test_name_slug_and_path_are_required
     page = HtmlPage.new(project_id: 1)
 

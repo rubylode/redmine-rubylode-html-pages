@@ -23,6 +23,7 @@ api.array :html_pages, api_meta(total_count: @pages.size) do
       api.status page.status
       api.reference page.reference
       api.source_url page.source_url
+      api.exported_on page.exported_on
       api.path page.path
       api.created_on page.created_at
       api.updated_on page.updated_at

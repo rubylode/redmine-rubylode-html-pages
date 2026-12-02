@@ -20,6 +20,8 @@
 require File.expand_path('../../../test/test_helper', __dir__)
 
 module HtmlPagesTestSupport
+  include Redmine::I18n
+
   FIXTURE_NAMES = %i[projects users email_addresses user_preferences roles members member_roles enabled_modules
                      repositories wikis wiki_pages wiki_contents documents].freeze
 

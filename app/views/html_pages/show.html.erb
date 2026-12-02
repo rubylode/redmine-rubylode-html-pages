@@ -13,6 +13,9 @@
   <% if @page.reference %>
     <li><%= l(:field_reference) %>: <%= @page.reference %></li>
   <% end %>
+  <% if @page.exported_on %>
+    <li><%= l(:field_exported_on) %>: <%= format_date(@page.exported_on) %></li>
+  <% end %>
   <% if @page.source_url %>
     <li><%= l(:field_source_url) %>: <%= html_page_source_link(@page) %></li>
   <% end %>

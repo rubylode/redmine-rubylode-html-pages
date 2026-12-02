@@ -40,6 +40,7 @@ module HtmlPagesHelper
   def html_page_meta_line(page)
     parts = [html_page_status_label(page)]
     parts << "#{l(:field_reference)} #{page.reference}" if page.reference
+    parts << "#{l(:field_exported_on)} #{format_date(page.exported_on)}" if page.exported_on
     safe_join(parts + [html_page_source_link(page)].reject(&:blank?), ' · ')
   end
 end

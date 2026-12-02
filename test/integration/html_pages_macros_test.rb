@@ -40,6 +40,35 @@ class HtmlPagesMacrosTest < Redmine::IntegrationTest
     assert_select 'table.html-pages td.name a', text: 'Architecture'
   end
 
+  def test_list_macro_has_plain_headers_and_shows_the_export_date
+    HtmlPage.find_by(slug: 'release-process').update!(exported_on: '2026-11-20')
+    page = wiki_page('{{html_pages}}')
+    log_user('jsmith', 'jsmith')
+    get "/projects/ecookbook/wiki/#{page.title}"
+
+    assert_response :success
+    assert_select 'table.html-pages th', text: /Exported on/
+    assert_select 'table.html-pages th a', count: 0
+    assert_select 'table.html-pages td.exported-on', text: format_date(Date.new(2026, 11, 20))
+  end
+
+  def test_single_page_macro_shows_the_export_date_when_set
+    HtmlPage.find_by(slug: 'release-process').update!(exported_on: '2026-11-20')
+    page = wiki_page('{{html_page(release-process)}}')
+    log_user('jsmith', 'jsmith')
+    get "/projects/ecookbook/wiki/#{page.title}"
+
+    assert_select 'p.html-page-meta', text: /Exported on #{Regexp.escape(format_date(Date.new(2026, 11, 20)))}/
+  end
+
+  def test_single_page_macro_leaves_out_a_blank_export_date
+    page = wiki_page('{{html_page(release-process)}}')
+    log_user('jsmith', 'jsmith')
+    get "/projects/ecookbook/wiki/#{page.title}"
+
+    assert_select 'p.html-page-meta', text: /Exported on/, count: 0
+  end
+
   def test_list_macro_renders_a_note_without_the_permission
     Role.find(1).remove_permission!(:view_html_pages)
     page = wiki_page('{{html_pages}}')

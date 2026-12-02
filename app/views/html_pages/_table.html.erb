@@ -7,6 +7,7 @@
         <th><%= l(:field_html_page) %></th>
         <th><%= l(:field_status) %></th>
         <th><%= l(:field_reference) %></th>
+        <th><%= l(:field_exported_on) %></th>
         <th><%= l(:field_source_url) %></th>
       </tr>
     </thead>
@@ -16,6 +17,7 @@
           <td class="name"><%= link_to page.name, project_html_page_path(project, page) %></td>
           <td class="status"><%= html_page_status_label(page) %></td>
           <td class="reference"><%= page.reference %></td>
+          <td class="exported-on"><%= format_date(page.exported_on) %></td>
           <td class="source"><%= html_page_source_link(page) %></td>
         </tr>
       <% end %>

@@ -92,6 +92,7 @@ class HtmlPagesController < ApplicationController
   end
 
   def page_params
-    params.require(:html_page).permit(:name, :slug, :status, :reference, :source_url, :path, :repository_id)
+    params.require(:html_page).permit(:name, :slug, :status, :reference, :source_url, :path, :repository_id,
+                                      :exported_on)
   end
 end

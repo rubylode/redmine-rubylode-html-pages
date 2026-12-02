@@ -11,6 +11,7 @@ en:
   field_html_page: Page
   field_reference: Reference
   field_source_url: Source link
+  field_exported_on: Exported on
   field_path: File in the repository
   field_slug: Slug
   html_page_status_draft: Draft
@@ -30,3 +31,4 @@ en:
         repository_id: Repository
         reference: Reference
         source_url: Source link
+        exported_on: Exported on

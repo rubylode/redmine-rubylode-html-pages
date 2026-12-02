@@ -26,7 +26,7 @@ class HtmlPagesApiTest < Redmine::ApiTest::Base
   def setup
     super
     enable_pages
-    create_page(reference: 'DOC-011', status: 'approved', source_url: 'https://example.com/release-process')
+    create_page(reference: 'DOC-011', status: 'approved', exported_on: '2026-11-20', source_url: 'https://example.com/release-process')
   end
 
   def test_index_json_with_an_api_key
@@ -41,6 +41,7 @@ class HtmlPagesApiTest < Redmine::ApiTest::Base
     assert_equal 'DOC-011', pages.first['reference']
     assert_equal 'https://example.com/release-process', pages.first['source_url']
     assert_equal 'docs/pages/release-process.html', pages.first['path']
+    assert_equal '2026-11-20', pages.first['exported_on']
   end
 
   def test_index_json_without_credentials_is_refused
@@ -55,5 +56,6 @@ class HtmlPagesApiTest < Redmine::ApiTest::Base
 
     assert_response :success
     assert_equal 'Release process', JSON.parse(response.body)['html_page']['name']
+    assert_equal '2026-11-20', JSON.parse(response.body)['html_page']['exported_on']
   end
 end

@@ -7,4 +7,5 @@
   <p><%= f.select :repository_id, @project.repositories.map { |repository| [repository.name, repository.id] }, include_blank: l(:text_html_page_default_repository) %></p>
   <p><%= f.text_field :reference, size: 15 %></p>
   <p><%= f.text_field :source_url, size: 80 %></p>
+  <p><%= f.date_field :exported_on, size: 10 %><%= calendar_for('html_page_exported_on') %></p>
 </div>

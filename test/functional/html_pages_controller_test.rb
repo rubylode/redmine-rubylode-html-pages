@@ -210,6 +210,42 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     assert_select '#errorExplanation'
   end
 
+  def test_create_stores_the_export_date
+    post :create, params: { project_id: 1, html_page: { name: 'New', slug: 'new', path: 'docs/new.html', exported_on: '2026-11-20' } }
+
+    assert_equal Date.new(2026, 11, 20), HtmlPage.find_by(slug: 'new').exported_on
+  end
+
+  def test_update_stores_the_export_date
+    put :update, params: { project_id: 1, id: 'release-process', html_page: { exported_on: '2026-11-21' } }
+
+    assert_equal Date.new(2026, 11, 21), @page.reload.exported_on
+  end
+
+  def test_form_has_a_date_field_for_the_export_date
+    get :edit, params: { project_id: 1, id: 'release-process' }
+
+    assert_select 'input[type=date][name=?]', 'html_page[exported_on]'
+    assert_select 'label', text: 'Exported on'
+  end
+
+  def test_index_shows_the_export_date_and_hides_it_when_blank
+    @page.update!(exported_on: '2026-11-20')
+    get :index, params: { project_id: 1 }
+
+    assert_select 'table.html-pages th', text: /Exported on/
+    assert_equal [format_date(Date.new(2026, 11, 20)), ''], css_select('td.exported-on').map { |cell| cell.text.strip }.sort.reverse
+  end
+
+  def test_show_lists_the_export_date_only_when_it_is_set
+    get :show, params: { project_id: 1, id: 'release-process' }
+    assert_select 'ul.html-page-details li', text: /Exported on/, count: 0
+
+    @page.update!(exported_on: '2026-11-20')
+    get :show, params: { project_id: 1, id: 'release-process' }
+    assert_select 'ul.html-page-details li', text: /Exported on: #{Regexp.escape(format_date(Date.new(2026, 11, 20)))}/
+  end
+
   def test_edit_and_update
     get :edit, params: { project_id: 1, id: 'release-process' }
     assert_response :success
