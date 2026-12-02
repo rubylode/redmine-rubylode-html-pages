@@ -9,7 +9,8 @@ Upgrading: one migration adds the `exported_on` column, so run `bundle exec rake
 ### Added
 
 - An optional "Exported on" date per page, for a page that copies something kept elsewhere. It is shown in the list, on the page, in the line above an embedded page and in the API (`exported_on`), and hidden when empty.
-- Sortable headers in the project's list: name, status, reference and exported on. The default stays name, ascending.
+- The project's list works like the issue list: filters (status, name, reference, exported on, file, last change), a choice of columns, sortable headers and saved queries in the sidebar. The default stays name, ascending.
+- Pages show up in Redmine's search, by name and reference, with an "HTML pages" checkbox.
 - The plugin setting "Run JavaScript in pages", off by default.
 
 ### Changed

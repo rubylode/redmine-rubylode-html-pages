@@ -51,7 +51,9 @@ flowchart LR
 - An "HTML pages" tab in the project menu, after Wiki, with the list, one view per page, and forms to add, edit and delete pages.
 - Two macros for wiki pages, tickets and the other places Redmine formats text, and a JSON API.
 
-A page has a name, a slug (lowercase letters, digits and single dashes, unique in the project), a status (`draft`, `in_review`, `approved`, `outdated`), the path of its HTML file in the repository, and optionally a repository (empty means the project's default one), a reference such as `DOC-001` (unique in the project, up to 30 characters) and a source link (any `https://` URL) and an "Exported on" date. Use the date when a page copies something that lives elsewhere (a vendor setting, a dashboard): the list shows how old each copy is. The date is optional and hidden when empty. In the list, the headers of name, status, reference and exported on sort the pages; the default is name, ascending. The `{{html_pages}}` list has plain headers.
+A page has a name, a slug (lowercase letters, digits and single dashes, unique in the project), a status (`draft`, `in_review`, `approved`, `outdated`), the path of its HTML file in the repository, and optionally a repository (empty means the project's default one), a reference such as `DOC-001` (unique in the project, up to 30 characters) and a source link (any `https://` URL) and an "Exported on" date. Use the date when a page copies something that lives elsewhere (a vendor setting, a dashboard): the list shows how old each copy is. The date is optional and hidden when empty. The project's list works like the issue list: filters (status, name, reference, exported on, file, last change), a choice of columns, sortable headers (the default is name, ascending) and saved queries, private or shared, in the sidebar. Saving a query needs Redmine's "Save queries" permission. The `{{html_pages}}` list has plain headers.
+
+Pages also show up in Redmine's search, found by name and reference, with an "HTML pages" checkbox next to Issues and Wiki. The text of a page is not searched: it lives in git.
 
 ## Install
 
@@ -64,13 +66,13 @@ Needs Redmine 7.0 or newer. The migration is written for Rails 8.1, so it is onl
 5. In Administration, Roles and permissions, give the roles "View HTML pages" and, for the people who edit, "Manage HTML pages".
 6. In the project, Settings, Repositories, attach the git repository that holds the pages. Leave a page's repository empty to use the project's default one.
 
-To remove it: `bundle exec rake redmine:plugins:migrate NAME=redmine_rubylode_html_pages VERSION=0 RAILS_ENV=production`, delete the folder, restart.
+To remove it: delete the saved page queries first (`DELETE FROM queries WHERE type = 'HtmlPageQuery';`, since Redmine cannot load a saved query whose class is gone), then `bundle exec rake redmine:plugins:migrate NAME=redmine_rubylode_html_pages VERSION=0 RAILS_ENV=production`, delete the folder, restart.
 
 ## Settings
 
 Go to Administration, Plugins, Rubylode HTML Pages, Configure.
 
-- **Menu and page title.** XX a name in "Menu and page title" (for example "Runbooks"). Leave it empty for the default.
+- **Menu and page title.** The tab and the page title say "HTML pages"; type another name here to change them (for example "Runbooks"). Leave it empty for the default.
 - **Run JavaScript in pages.** Off by default. Off, a page's own scripts, inline handlers (`onclick=""`) and `javascript:` links are blocked, and so are frames and objects inside a page (an embedded video, for example); the page is still shown and still resizes. On, they run in the page's sandboxed frame. Turn it on only when everyone who can push to the repositories is trusted, and after an upgrade from 1.0.0 for pages that need their scripts.
 
 ## Repository layout
