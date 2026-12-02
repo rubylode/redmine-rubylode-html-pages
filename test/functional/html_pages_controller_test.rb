@@ -312,72 +312,72 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
     end
   end
 
-def test_index_shows_the_status_label_not_its_key
-  @page.update!(status: 'in_review')
-  get :index, params: { project_id: 1 }
+  def test_index_shows_the_status_label_not_its_key
+    @page.update!(status: 'in_review')
+    get :index, params: { project_id: 1 }
 
-  assert_includes css_select('td.status').map { |cell| cell.text.strip }, 'In review'
-end
-
-def test_index_has_the_filter_panel_with_the_page_filters
-  get :index, params: { project_id: 1 }
-
-  assert_select 'form#query_form fieldset#filters'
-  filter_names = css_select('select#add_filter_select option').map { |option| option['value'] }
-  assert_equal %w[exported_on name path reference status updated_at], (filter_names - ['']).sort
-end
-
-def test_index_filters_by_status
-  get :index, params: { project_id: 1, set_filter: 1, f: ['status'], op: { status: '=' }, v: { status: ['approved'] } }
-
-  assert_equal ['Architecture'], css_select('td.name').map { |cell| cell.text.strip }
-end
-
-def test_index_filters_by_name_contains
-  get :index, params: { project_id: 1, set_filter: 1, f: ['name'], op: { name: '~' }, v: { name: ['release'] } }
-
-  assert_equal ['Release process'], css_select('td.name').map { |cell| cell.text.strip }
-end
-
-def test_index_filters_by_reference
-  get :index, params: { project_id: 1, set_filter: 1, f: ['reference'], op: { reference: '=' }, v: { reference: ['DOC-011'] } }
-
-  assert_equal ['Release process'], css_select('td.name').map { |cell| cell.text.strip }
-end
-
-def test_index_shows_only_the_chosen_columns
-  get :index, params: { project_id: 1, set_filter: 1, c: %w[name path] }
-
-  assert_equal ['Page', 'File in the repository'], css_select('table.html-pages thead th').map { |cell| cell.text.strip }
-  assert_includes css_select('td.path').map { |cell| cell.text.strip }, 'docs/pages/architecture.html'
-end
-
-def test_index_lists_only_the_projects_own_pages
-  enable_pages(project_id: 2)
-  create_page(project_id: 2, name: 'Other project page', slug: 'other', path: 'docs/other.html')
-  get :index, params: { project_id: 1 }
-
-  assert_not_includes css_select('td.name').map { |cell| cell.text.strip }, 'Other project page'
-end
-
-def test_index_applies_a_saved_query_and_lists_it_in_the_sidebar
-  query = HtmlPageQuery.create!(name: 'Approved pages', project_id: 1, user_id: 2, visibility: Query::VISIBILITY_PUBLIC,
-                                filters: { 'status' => { operator: '=', values: ['approved'] } })
-  get :index, params: { project_id: 1, query_id: query.id }
-
-  assert_equal ['Architecture'], css_select('td.name').map { |cell| cell.text.strip }
-  assert_select 'h2', text: 'Approved pages'
-  assert_select '#sidebar a.query', text: 'Approved pages'
-end
-
-def test_index_api_applies_the_filters
-  with_settings(rest_api_enabled: '1') do
-    get :index, params: { project_id: 1, format: 'json', key: User.find(2).api_key, set_filter: 1,
-                          f: ['status'], op: { status: '=' }, v: { status: ['approved'] } }
+    assert_includes css_select('td.status').map { |cell| cell.text.strip }, 'In review'
   end
 
-  assert_equal ['architecture'], JSON.parse(response.body)['html_pages'].map { |page| page['slug'] }
-end
+  def test_index_has_the_filter_panel_with_the_page_filters
+    get :index, params: { project_id: 1 }
+
+    assert_select 'form#query_form fieldset#filters'
+    filter_names = css_select('select#add_filter_select option').map { |option| option['value'] }
+    assert_equal %w[exported_on name path reference status updated_at], (filter_names - ['']).sort
+  end
+
+  def test_index_filters_by_status
+    get :index, params: { project_id: 1, set_filter: 1, f: ['status'], op: { status: '=' }, v: { status: ['approved'] } }
+
+    assert_equal ['Architecture'], css_select('td.name').map { |cell| cell.text.strip }
+  end
+
+  def test_index_filters_by_name_contains
+    get :index, params: { project_id: 1, set_filter: 1, f: ['name'], op: { name: '~' }, v: { name: ['release'] } }
+
+    assert_equal ['Release process'], css_select('td.name').map { |cell| cell.text.strip }
+  end
+
+  def test_index_filters_by_reference
+    get :index, params: { project_id: 1, set_filter: 1, f: ['reference'], op: { reference: '=' }, v: { reference: ['DOC-011'] } }
+
+    assert_equal ['Release process'], css_select('td.name').map { |cell| cell.text.strip }
+  end
+
+  def test_index_shows_only_the_chosen_columns
+    get :index, params: { project_id: 1, set_filter: 1, c: %w[name path] }
+
+    assert_equal ['Page', 'File in the repository'], css_select('table.html-pages thead th').map { |cell| cell.text.strip }
+    assert_includes css_select('td.path').map { |cell| cell.text.strip }, 'docs/pages/architecture.html'
+  end
+
+  def test_index_lists_only_the_projects_own_pages
+    enable_pages(project_id: 2)
+    create_page(project_id: 2, name: 'Other project page', slug: 'other', path: 'docs/other.html')
+    get :index, params: { project_id: 1 }
+
+    assert_not_includes css_select('td.name').map { |cell| cell.text.strip }, 'Other project page'
+  end
+
+  def test_index_applies_a_saved_query_and_lists_it_in_the_sidebar
+    query = HtmlPageQuery.create!(name: 'Approved pages', project_id: 1, user_id: 2, visibility: Query::VISIBILITY_PUBLIC,
+                                  filters: { 'status' => { operator: '=', values: ['approved'] } })
+    get :index, params: { project_id: 1, query_id: query.id }
+
+    assert_equal ['Architecture'], css_select('td.name').map { |cell| cell.text.strip }
+    assert_select 'h2', text: 'Approved pages'
+    assert_select '#sidebar a.query', text: 'Approved pages'
+  end
+
+  def test_index_api_applies_the_filters
+    with_settings(rest_api_enabled: '1') do
+      get :index, params: { project_id: 1, format: 'json', key: User.find(2).api_key, set_filter: 1,
+                            f: ['status'], op: { status: '=' }, v: { status: ['approved'] } }
+    end
+
+    assert_equal ['architecture'], JSON.parse(response.body)['html_pages'].map { |page| page['slug'] }
+  end
 
   def test_edit_and_update
     get :edit, params: { project_id: 1, id: 'release-process' }

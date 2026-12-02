@@ -26,7 +26,7 @@ class HtmlPage < ApplicationRecord
   # Redmine's search finds pages by name and reference; the page itself lives in git and is not searched.
   acts_as_searchable columns: ["#{table_name}.name", "#{table_name}.reference"], date_column: :updated_at,
                      permission: :view_html_pages, preload: :project, scope: proc { joins(:project) }
-  acts_as_event title: proc { |page| [page.reference, page.name].compact.join(' ') },
+  acts_as_event title: proc { |page| [page.reference, page.name].compact_blank.join(' ') },
                 url: proc { |page| { controller: 'html_pages', action: 'show', project_id: page.project, id: page } },
                 datetime: :updated_at, description: :reference
 

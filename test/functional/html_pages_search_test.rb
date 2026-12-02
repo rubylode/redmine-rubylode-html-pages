@@ -51,6 +51,13 @@ class HtmlPagesSearchTest < Redmine::ControllerTest
     assert_select 'p#search-types label', text: 'HTML pages'
   end
 
+  def test_finds_nothing_when_the_module_is_off
+    Project.find(1).disable_module!(:html_pages)
+    get :index, params: { id: 'ecookbook', q: 'release', html_pages: 1 }
+
+    assert_select '#search-results dt.html-page', count: 0
+  end
+
   def test_finds_nothing_without_permission_to_view_pages
     Role.find(1).remove_permission!(:view_html_pages)
     get :index, params: { id: 'ecookbook', q: 'release', html_pages: 1 }

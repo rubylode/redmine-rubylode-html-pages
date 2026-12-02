@@ -4,7 +4,7 @@ All notable changes to this plugin. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
-Upgrading: one migration adds the `exported_on` column, so run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production` and restart Redmine. Pages that rely on their own scripts stop running them after the upgrade from 1.0.0: turn on "Run JavaScript in pages" in the plugin settings for them.
+Upgrading: two migrations, one adds the `exported_on` column and one only acts on uninstall, where it deletes saved page queries; run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production` and restart Redmine. Pages that rely on their own scripts stop running them after the upgrade from 1.0.0: turn on "Run JavaScript in pages" in the plugin settings for them.
 
 ### Added
 

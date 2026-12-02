@@ -47,4 +47,20 @@ class HtmlPageQueriesTest < Redmine::ControllerTest
 
     assert_redirected_to '/projects/ecookbook/html_pages?set_filter=1'
   end
+
+  # A query for all projects has no project of its own: go back to the list the person was last on.
+  def test_deleting_a_query_for_all_projects_returns_to_the_last_page_list
+    query = HtmlPageQuery.create!(name: 'All drafts', project_id: nil, user_id: 2)
+    @request.session[:html_page_query] = { project_id: 1 }
+    delete :destroy, params: { id: query.id }
+
+    assert_redirected_to '/projects/ecookbook/html_pages?set_filter=1'
+  end
+
+  def test_the_new_query_form_renders_the_page_filters
+    get :new, params: { project_id: 'ecookbook', type: 'HtmlPageQuery' }
+
+    assert_response :success
+    assert_select 'select#add_filter_select option[value=exported_on]'
+  end
 end

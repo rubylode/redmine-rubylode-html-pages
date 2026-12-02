@@ -22,8 +22,16 @@ module RubylodeHtmlPages
   module QueriesControllerPatch
     private
 
+    # A query for all projects has no project: go back to the page list the person was last on, kept in the session.
     def redirect_to_html_page_query(options)
-      redirect_to @project ? project_html_pages_path(@project, options) : home_path
+      project = @project || last_html_page_list_project
+      redirect_to project ? project_html_pages_path(project, options) : home_path
+    end
+
+    def last_html_page_list_project
+      list_state = session[:html_page_query] || {}
+      project_id = list_state[:project_id] || list_state['project_id']
+      Project.visible.find_by(id: project_id) if project_id
     end
   end
 end

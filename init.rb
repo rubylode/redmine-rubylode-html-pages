@@ -23,14 +23,10 @@ require_relative 'lib/rubylode_html_pages/macros'
 RubylodeHtmlPages::Macros.register
 require_relative 'lib/rubylode_html_pages/queries_controller_patch'
 
-# Plugins load after the boot-time prepare callbacks have run, so apply the patch now and again after each code reload.
-apply_queries_controller_patch = lambda do
-  unless QueriesController.include?(RubylodeHtmlPages::QueriesControllerPatch)
-    QueriesController.prepend RubylodeHtmlPages::QueriesControllerPatch
-  end
+# Redmine runs this file again after each code reload, so the patch is applied here directly.
+unless QueriesController.include?(RubylodeHtmlPages::QueriesControllerPatch)
+  QueriesController.prepend RubylodeHtmlPages::QueriesControllerPatch
 end
-apply_queries_controller_patch.call
-Rails.configuration.to_prepare(&apply_queries_controller_patch)
 
 Redmine::Plugin.register :redmine_rubylode_html_pages do
   name 'Rubylode HTML Pages'

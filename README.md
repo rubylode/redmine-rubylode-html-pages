@@ -66,7 +66,7 @@ Needs Redmine 7.0 or newer. The migration is written for Rails 8.1, so it is onl
 5. In Administration, Roles and permissions, give the roles "View HTML pages" and, for the people who edit, "Manage HTML pages".
 6. In the project, Settings, Repositories, attach the git repository that holds the pages. Leave a page's repository empty to use the project's default one.
 
-To remove it: delete the saved page queries first (`DELETE FROM queries WHERE type = 'HtmlPageQuery';`, since Redmine cannot load a saved query whose class is gone), then `bundle exec rake redmine:plugins:migrate NAME=redmine_rubylode_html_pages VERSION=0 RAILS_ENV=production`, delete the folder, restart.
+To remove it (this also deletes the saved page queries): `bundle exec rake redmine:plugins:migrate NAME=redmine_rubylode_html_pages VERSION=0 RAILS_ENV=production`, delete the folder, restart.
 
 ## Settings
 
