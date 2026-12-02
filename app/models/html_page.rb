@@ -23,6 +23,13 @@ class HtmlPage < ApplicationRecord
   belongs_to :project
   belongs_to :repository, optional: true
 
+  # Redmine's search finds pages by name and reference; the page itself lives in git and is not searched.
+  acts_as_searchable columns: ["#{table_name}.name", "#{table_name}.reference"], date_column: :updated_at,
+                     permission: :view_html_pages, preload: :project, scope: proc { joins(:project) }
+  acts_as_event title: proc { |page| [page.reference, page.name].compact.join(' ') },
+                url: proc { |page| { controller: 'html_pages', action: 'show', project_id: page.project, id: page } },
+                datetime: :updated_at, description: :reference
+
   validates :project, :name, :slug, :status, :path, presence: true
   validates :slug, uniqueness: { scope: :project_id },
                    format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/, allow_blank: true }

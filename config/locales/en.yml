@@ -3,6 +3,7 @@ en:
   permission_view_html_pages: View HTML pages
   permission_manage_html_pages: Manage HTML pages
   label_html_pages: HTML pages
+  label_html_page_plural: HTML pages
   label_html_page_new: New page
   label_html_page_edit: Edit page
   label_html_page_source: Source

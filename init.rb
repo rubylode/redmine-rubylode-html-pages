@@ -48,6 +48,8 @@ Redmine::Plugin.register :redmine_rubylode_html_pages do
     permission :manage_html_pages, { html_pages: %i[new create edit update destroy] }
   end
 
+  Redmine::Search.map { |search| search.register :html_pages }
+
   menu :project_menu, :html_pages,
        { controller: 'html_pages', action: 'index' },
        caption: proc { |_project| RubylodeHtmlPages.label }, after: :wiki, param: :project_id
