@@ -31,7 +31,7 @@ Redmine::Plugin.register :redmine_rubylode_html_pages do
   version '1.0.0'
   requires_redmine version_or_higher: '7.0.0'
 
-  settings default: { 'menu_label' => '' }, partial: 'settings/rubylode_html_pages'
+  settings default: { 'menu_label' => '', 'run_page_scripts' => '' }, partial: 'settings/rubylode_html_pages'
 
   project_module :html_pages do
     permission :view_html_pages, { html_pages: %i[index show content] }

@@ -31,16 +31,25 @@ module RubylodeHtmlPages
     })();</script>
   HTML
 
-  def self.with_height_reporter(html)
+  # With a nonce the reporter's script tag carries it, so it still runs under a policy that blocks every other script.
+  def self.with_height_reporter(html, nonce: nil)
+    reporter = nonce ? HEIGHT_REPORTER.sub('<script>') { %(<script nonce="#{nonce}">) } : HEIGHT_REPORTER
     closing_body = html.rindex(%r{</body>}i)
-    return html + HEIGHT_REPORTER if closing_body.nil?
+    return html + reporter if closing_body.nil?
 
-    html.dup.insert(closing_body, HEIGHT_REPORTER)
+    html.dup.insert(closing_body, reporter)
   end
+
   # The name shown in the project menu and as the page title: the administrator's setting, or the locale default.
   def self.label
     settings = Setting.plugin_redmine_rubylode_html_pages || {}
     configured = settings['menu_label'].to_s.strip
     configured.empty? ? I18n.t(:label_html_pages) : configured
+  end
+
+  # Whether an administrator turned on "Run JavaScript in pages". Off unless the setting is exactly '1'.
+  def self.page_scripts_enabled?
+    settings = Setting.plugin_redmine_rubylode_html_pages || {}
+    settings['run_page_scripts'].to_s == '1'
   end
 end

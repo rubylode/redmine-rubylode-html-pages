@@ -3,3 +3,9 @@
   <%= text_field_tag 'settings[menu_label]', settings['menu_label'], size: 40 %>
   <em class="info"><%= l(:text_html_pages_menu_label_hint) %></em>
 </p>
+<p>
+  <label for="settings_run_page_scripts"><%= l(:setting_html_pages_run_page_scripts) %></label>
+  <%= hidden_field_tag 'settings[run_page_scripts]', '' %>
+  <%= check_box_tag 'settings[run_page_scripts]', '1', settings['run_page_scripts'].to_s == '1' %>
+  <em class="info"><%= l(:text_html_pages_run_page_scripts_hint) %></em>
+</p>

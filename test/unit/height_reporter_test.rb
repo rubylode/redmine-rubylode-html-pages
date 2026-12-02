@@ -20,6 +20,27 @@
 require_relative '../test_helper'
 
 class HeightReporterTest < ActiveSupport::TestCase
+  def test_carries_the_nonce_when_one_is_given
+    html = RubylodeHtmlPages.with_height_reporter('<body></body>', nonce: 'abc123')
+
+    assert_includes html, '<script nonce="abc123">'
+    assert_not_includes html, '<script>'
+  end
+
+  def test_has_no_nonce_attribute_without_one
+    assert_not_includes RubylodeHtmlPages.with_height_reporter('<body></body>'), 'nonce'
+  end
+
+  def test_page_scripts_are_enabled_only_by_the_setting_value_1
+    original = Setting.plugin_redmine_rubylode_html_pages
+    {  '1' => true, '' => false, '0' => false, nil => false }.each do |value, expected|
+      Setting.plugin_redmine_rubylode_html_pages = { 'run_page_scripts' => value }
+      assert_equal expected, RubylodeHtmlPages.page_scripts_enabled?, value.inspect
+    end
+  ensure
+    Setting.plugin_redmine_rubylode_html_pages = original
+  end
+
   def test_goes_before_the_last_closing_body_tag
     html = RubylodeHtmlPages.with_height_reporter("<html><body><p>Hi</p></BODY>\n</html>")
 
