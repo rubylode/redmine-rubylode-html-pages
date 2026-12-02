@@ -11,6 +11,20 @@ The text to paste at www.redmine.org, Plugins, Rubylode HTML Pages. Redmine's "C
 | License | GNU General Public License, version 2 or (at your option) any later version |
 | Author | Rubylode |
 
+## Description (Textile, paste into the plugin's description)
+
+redmine.org renders Textile and cannot draw the README's Mermaid diagram, so the description shows the same diagram as a PNG
+(`docs/how-it-works.png`, rendered from `docs/how-it-works.svg` with `rsvg-convert -z 2`; GitHub's raw address serves the
+PNG as an image, but serves the SVG as plain text).
+
+```
+Shows HTML pages kept in a project's git repository: a list per project, each page in a sandboxed frame, embeddable in wiki pages and tickets.
+
+!https://raw.githubusercontent.com/rubylode/redmine-rubylode-html-pages/main/docs/how-it-works.png!
+
+p(warning). *Page scripts are off by default. With "Run JavaScript in pages" on, a page runs its own JavaScript in the browser of everyone who opens it.* The sandbox keeps page scripts away from Redmine's cookies, session and tab, but the plugin does not check or clean the HTML. Whoever can push to the repository decides what runs, so guard push access, SSH keys and the branch Redmine reads the way you guard production code. Details under Security in the README.
+```
+
 ## Notes for this version
 
 Version 1.0.0 is the first release. Each project gets an "HTML pages" tab: a list of pages, each one an HTML file in the project's git repository, read through Redmine's own repository and shown in a sandboxed frame that grows to the height of the page. A page has a status (draft, in review, approved, outdated) and optionally a reference and a source link. `{{html_page(slug)}}` embeds a page in a wiki page or a ticket, `{{html_pages}}` lists them, and both can look in another project. The tab name can be changed in the plugin settings. One migration creates the `html_pages` table. Needs Redmine 7.0 or newer. Install and settings are described in the README at https://github.com/rubylode/redmine-rubylode-html-pages.

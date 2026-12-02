@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How Rubylode HTML Pages works</title>
+  <defs>
+    <marker id="arrow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="960" height="330" rx="12" fill="#ffffff"/>
+
+  <text x="480" y="38" text-anchor="middle" font-size="20" font-weight="600" fill="#0f172a">How a page gets from the repository to the screen</text>
+
+  <!-- 1. People with push access -->
+  <rect x="10" y="70" width="190" height="120" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="105" y="110" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">People with</text>
+  <text x="105" y="130" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">push access</text>
+  <text x="105" y="160" text-anchor="middle" font-size="13" fill="#475569">write page.html</text>
+
+  <line x1="200" y1="130" x2="258" y2="130" stroke="#475569" stroke-width="2" marker-end="url(#arrow-head)"/>
+  <text x="230" y="120" text-anchor="middle" font-size="12" fill="#475569">git push</text>
+
+  <!-- 2. The repository: the trust boundary -->
+  <rect x="260" y="70" width="190" height="120" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="355" y="110" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Project git</text>
+  <text x="355" y="130" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">repository</text>
+  <text x="355" y="160" text-anchor="middle" font-size="13" font-weight="600" fill="#b45309">the security boundary</text>
+
+  <line x1="450" y1="130" x2="508" y2="130" stroke="#475569" stroke-width="2" marker-end="url(#arrow-head)"/>
+  <text x="480" y="120" text-anchor="middle" font-size="12" fill="#475569">read</text>
+
+  <!-- 3. Redmine with the plugin -->
+  <rect x="510" y="70" width="190" height="120" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="605" y="102" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Redmine with</text>
+  <text x="605" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">HTML Pages</text>
+  <text x="605" y="150" text-anchor="middle" font-size="13" fill="#475569">list, macros, API</text>
+  <text x="605" y="170" text-anchor="middle" font-size="13" fill="#475569">checks "View HTML pages"</text>
+
+  <line x1="700" y1="130" x2="758" y2="130" stroke="#475569" stroke-width="2" marker-end="url(#arrow-head)"/>
+  <text x="730" y="120" text-anchor="middle" font-size="12" fill="#475569">serve</text>
+
+  <!-- 4. The sandboxed frame in the reader's browser -->
+  <rect x="760" y="70" width="190" height="120" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="855" y="102" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Sandboxed frame</text>
+  <text x="855" y="122" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">in the browser</text>
+  <text x="855" y="148" text-anchor="middle" font-size="13" font-weight="600" fill="#b91c1c">the page's JavaScript</text>
+  <text x="855" y="165" text-anchor="middle" font-size="13" font-weight="600" fill="#b91c1c">runs here, when an</text>
+  <text x="855" y="182" text-anchor="middle" font-size="13" font-weight="600" fill="#b91c1c">administrator allows it</text>
+
+  <!-- What the sandbox does and does not stop -->
+  <text x="480" y="232" text-anchor="middle" font-size="14" fill="#0f172a">Page scripts are off by default. When on, the sandbox keeps them away from Redmine's cookies, session and tab.</text>
+  <text x="480" y="256" text-anchor="middle" font-size="14" fill="#0f172a">Everything else a script can do inside its frame is up to whoever wrote the page.</text>
+  <text x="480" y="294" text-anchor="middle" font-size="15" font-weight="600" fill="#b45309">Whoever can push to the repository decides what runs. Guard push access.</text>
+</svg>

@@ -4,6 +4,18 @@ All notable changes to this plugin. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+Upgrading: one migration adds the `exported_on` column, so run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production` and restart Redmine. Pages that rely on their own scripts stop running them after the upgrade from 1.0.0: turn on "Run JavaScript in pages" in the plugin settings for them.
+
+### Added
+
+- An optional "Exported on" date per page, for a page that copies something kept elsewhere. It is shown in the list, on the page, in the line above an embedded page and in the API (`exported_on`), and hidden when empty.
+- Sortable headers in the project's list: name, status, reference and exported on. The default stays name, ascending.
+- The plugin setting "Run JavaScript in pages", off by default.
+
+### Changed
+
+- A page's own scripts, inline handlers and `javascript:` links are blocked unless "Run JavaScript in pages" is on. The plugin's height script still runs, so the frame still resizes. The sandbox is unchanged.
+
 ## [1.0.0] - 2026-12-01
 
 First release. One migration creates the `html_pages` table: after putting the folder in place run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production` and restart Redmine.

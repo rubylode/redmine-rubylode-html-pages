@@ -10,13 +10,22 @@ TL;DR: write a page as plain HTML, commit it to the project's git repository, an
 Each project gets a list of pages with a status and an optional reference and source link. A page opens in a sandboxed frame, and a
 wiki page or a ticket can embed it with a macro.
 
+> [!WARNING]
+> **Page scripts are off unless an administrator turns on "Run JavaScript in pages"** in the plugin settings. With it off, a
+> page is shown as plain HTML and CSS: its scripts, inline handlers and `javascript:` links are blocked by the browser.
+> **With it on, a page runs its own JavaScript in the browser of everyone who opens it.** The sandbox keeps those scripts
+> away from Redmine's cookies, session and tab, but anything else a script does inside its frame (call other sites, show a
+> form, send what someone types into it) is up to whoever wrote the page. The plugin does not check or clean the HTML.
+> **Whoever can push to the repository decides what runs**, so guard push access the way you guard production code; it
+> matters most when page scripts are on. See [Security](#security).
+
 The plugin only reads the repository. It needs Redmine 7.0 or newer. `docs/roadmap/ROADMAP.md` lists what is not done.
 
 Contents:
 
 - [What it does](#what-it-does)
 - [Install](#install)
-- [Menu label](#menu-label)
+- [Settings](#settings)
 - [Repository layout](#repository-layout)
 - [Wiki and tickets](#wiki-and-tickets)
 - [JSON API](#json-api)
@@ -26,14 +35,23 @@ Contents:
 
 ## What it does
 
+```mermaid
+flowchart LR
+    people["People with push access<br/>write page.html"] -- git push --> repository[("Project git repository<br/><b>the security boundary</b>")]
+    repository -- read --> redmine["Redmine with HTML Pages<br/>list, macros, API<br/>checks 'View HTML pages'"]
+    redmine -- serve --> frame["Sandboxed frame in the browser<br/><b>the page's JavaScript runs here<br/>when an administrator turns it on</b>"]
+    style repository fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#0f172a
+    style frame fill:#fee2e2,stroke:#dc2626,stroke-width:2px,stroke-dasharray:6 4,color:#0f172a
+```
+
 - The list of pages is stored in the Redmine database (table `html_pages`).
 - The HTML of a page is a file in a git repository that is attached to the Redmine project. Redmine's own repository mirror does the reading.
 - The page is shown in a sandboxed iframe that grows to the height of the page, so a long page scrolls with Redmine instead of inside a box. A page whose file is missing gives a 404. A repository that cannot be read gives a 503 with a one-line message.
-- A page should carry everything it needs: CSS in `<style>` or `style=""`, images inline (SVG, or `data:` URLs) or from a full `https://` address, fonts from a web font service. Its own JavaScript runs too. A relative link to a file next to the page (`<img src="diagram.png">`) does not work yet.
+- A page should carry everything it needs: CSS in `<style>` or `style=""`, images inline (SVG, or `data:` URLs) or from a full `https://` address, fonts from a web font service. Its own JavaScript runs too, when an administrator has turned on "Run JavaScript in pages". A relative link to a file next to the page (`<img src="diagram.png">`) does not work yet.
 - An "HTML pages" tab in the project menu, after Wiki, with the list, one view per page, and forms to add, edit and delete pages.
 - Two macros for wiki pages, tickets and the other places Redmine formats text, and a JSON API.
 
-A page has a name, a slug (lowercase letters, digits and single dashes, unique in the project), a status (`draft`, `in_review`, `approved`, `outdated`), the path of its HTML file in the repository, and optionally a repository (empty means the project's default one), a reference such as `DOC-001` (unique in the project, up to 30 characters) and a source link (any `https://` URL).
+A page has a name, a slug (lowercase letters, digits and single dashes, unique in the project), a status (`draft`, `in_review`, `approved`, `outdated`), the path of its HTML file in the repository, and optionally a repository (empty means the project's default one), a reference such as `DOC-001` (unique in the project, up to 30 characters) and a source link (any `https://` URL) and an "Exported on" date. Use the date when a page copies something that lives elsewhere (a vendor setting, a dashboard): the list shows how old each copy is. The date is optional and hidden when empty. In the list, the headers of name, status, reference and exported on sort the pages; the default is name, ascending. The `{{html_pages}}` list has plain headers.
 
 ## Install
 
@@ -48,9 +66,12 @@ Needs Redmine 7.0 or newer. The migration is written for Rails 8.1, so it is onl
 
 To remove it: `bundle exec rake redmine:plugins:migrate NAME=redmine_rubylode_html_pages VERSION=0 RAILS_ENV=production`, delete the folder, restart.
 
-## Menu label
+## Settings
 
-The tab and the page title say "HTML pages". To change that, go to Administration, Plugins, Rubylode HTML Pages, Configure, and type a name in "Menu and page title" (for example "Runbooks"). Leave it empty for the default.
+Go to Administration, Plugins, Rubylode HTML Pages, Configure.
+
+- **Menu and page title.** XX a name in "Menu and page title" (for example "Runbooks"). Leave it empty for the default.
+- **Run JavaScript in pages.** Off by default. Off, a page's own scripts, inline handlers (`onclick=""`) and `javascript:` links are blocked and the page is still shown and still resizes. On, they run in the page's sandboxed frame. Turn it on only when everyone who can push to the repositories is trusted, and after an upgrade from 1.0.0 for pages that need their scripts.
 
 ## Repository layout
 
@@ -92,11 +113,39 @@ GET /projects/<project>/html_pages.json
 GET /projects/<project>/html_pages/<slug>.json
 ```
 
-The list is `{"html_pages": [...]}`. Each page has `slug`, `name`, `status`, `reference`, `source_url`, `path`, `created_on` and `updated_on`. `.xml` works too.
+The list is `{"html_pages": [...]}`. Each page has `slug`, `name`, `status`, `reference`, `source_url`, `exported_on`, `path`, `created_on` and `updated_on`. `.xml` works too.
 
 ## Security
 
-- The page is served from `/projects/<project>/html_pages/<slug>/content` with `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox` and `X-Content-Type-Options: nosniff`, and the iframe carries the same sandbox. Scripts in a page run, but in an origin of their own: never `allow-same-origin`, so they cannot reach Redmine, its cookies or its session, and they cannot navigate the Redmine tab.
+A page is code, and when an administrator turns on "Run JavaScript in pages" it runs. The plugin's job is to show whatever HTML and JavaScript is in the file, so it never rewrites,
+filters or approves a page. The security of a page comes from the repository it lives in, not from the plugin.
+
+### Who can change what runs
+
+- **Page scripts are off by default.** Turn on "Run JavaScript in pages" only for a Redmine where push access is controlled as below.
+- **Push access is the real permission.** Anyone who can push to a repository attached to the project can change what is shown, and with page scripts on, what runs in
+  every reader's browser. Keep that list short, use personal accounts (no shared logins), and remove people when they leave.
+- **Lock down SSH.** One key per person, protected by a passphrase, removed when that person leaves. A deploy key used to mirror
+  the repository for Redmine should be read-only. Turn off password logins on the git server where you can.
+- **Protect the branch Redmine reads.** No force pushes; changes come in through reviewed merges.
+- **Review page changes like code changes**, especially `<script>` blocks and scripts loaded from other sites. A script from
+  another address runs whatever that address serves on the day it is opened, so copy it into the page or pin a fixed version.
+- **"Manage HTML pages" picks the file.** A role with it can point a page at any `.html` file in the project's repositories, so
+  give it only to people you would trust to add one.
+
+### What the sandbox stops, and what it does not
+
+With page scripts off, none of a page's own scripts run. One gap stays: a link in a page opens its target inside the frame,
+and the frame has to allow scripts for the plugin's height script, so a website a page links to runs its own scripts there
+(still in the sandbox, away from Redmine's cookies and session). Review the links in a page as you would its scripts.
+
+With page scripts on, the sandbox stops a page's scripts from reading Redmine's cookies or session, calling Redmine as the reader, or navigating the Redmine
+tab. It does not stop a page from calling other sites, opening pop-ups, or showing a convincing fake form, such as a login
+box that sends what is typed to somebody else. Only the review of what goes into the repository stops that.
+
+### How it works
+
+- The page is served from `/projects/<project>/html_pages/<slug>/content` with `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox` and `X-Content-Type-Options: nosniff`, and the iframe carries the same sandbox. With "Run JavaScript in pages" off (the default) the header also has `script-src 'nonce-...'` with a fresh random nonce per response: only the plugin's height script carries it, so the page's own scripts, inline handlers and `javascript:` links are blocked. Forms stay blocked by the sandbox in both modes. With it on, scripts in a page run, but in an origin of their own: never `allow-same-origin`, so they cannot reach Redmine, its cookies or its session, and they cannot navigate the Redmine tab.
 - The plugin adds one small script to each page that sends its height to the Redmine page around it (`postMessage`). The Redmine page only resizes the frame the message came from and caps the height at 50,000 pixels.
 - The path is checked on save: no `..`, no leading `/`, only `.html` and `.htm` files. The file is read through Redmine's repository, so it cannot leave the repository.
 - The source link has to start with `https://`, so `javascript:` links are refused.
