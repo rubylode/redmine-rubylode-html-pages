@@ -27,15 +27,15 @@ p(warning). *Page scripts are off by default. With "Run JavaScript in pages" on,
 
 ## Notes for this version
 
-Version 1.0.0 is the first release. Each project gets an "HTML pages" tab: a list of pages, each one an HTML file in the project's git repository, read through Redmine's own repository and shown in a sandboxed frame that grows to the height of the page. A page has a status (draft, in review, approved, outdated) and optionally a reference and a source link. `{{html_page(slug)}}` embeds a page in a wiki page or a ticket, `{{html_pages}}` lists them, and both can look in another project. The tab name can be changed in the plugin settings. One migration creates the `html_pages` table. Needs Redmine 7.0 or newer. Install and settings are described in the README at https://github.com/rubylode/redmine-rubylode-html-pages.
+Version 1.1.0. The page list works like the issue list: filters, a choice of columns, sortable headers and saved queries. Pages show up in Redmine's search by name and reference. A page can carry an optional "Exported on" date. A new setting, "Run JavaScript in pages", is off by default: with it off, a page's own scripts, frames and objects are blocked, so pages that need their scripts need it turned on after the upgrade from 1.0.0. Two migrations: run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production` and restart Redmine. Needs Redmine 7.0 or newer.
 
 ## File to upload
 
-`redmine_rubylode_html_pages-1.0.0.zip`, the file the GitHub release workflow publishes when a `v1.0.0` tag is pushed. Upload the same file that is attached to the GitHub release.
+`redmine_rubylode_html_pages-1.1.0.zip`, the file the GitHub release workflow publishes when a `v1.1.0` tag is pushed. Upload the same file that is attached to the GitHub release.
 
 ## Checking the result
 
-The name, author and version in the listing must match what the plugin registers (`Rubylode HTML Pages`, `Rubylode`, `1.0.0`). When they do, Administration, Plugins, Check for updates shows:
+The name, author and version in the listing must match what the plugin registers (`Rubylode HTML Pages`, `Rubylode`, `1.1.0`). When they do, Administration, Plugins, Check for updates shows:
 
 - a green tick: the installed version is the latest one listed on redmine.org;
 - an amber warning: redmine.org lists a newer version than the installed one;

@@ -4,7 +4,7 @@
 
 ![Redmine](https://img.shields.io/badge/Redmine-7.0-b22222)
 
-Version 1.0.0. The zip is on the [releases page](https://github.com/rubylode/redmine-rubylode-html-pages/releases).
+Version 1.1.0. The zip is on the [releases page](https://github.com/rubylode/redmine-rubylode-html-pages/releases).
 
 TL;DR: write a page as plain HTML, commit it to the project's git repository, and [Redmine](https://www.redmine.org) shows it.
 Each project gets a list of pages with a status and an optional reference and source link. A page opens in a sandboxed frame, and a
