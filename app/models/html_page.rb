@@ -34,7 +34,7 @@ class HtmlPage < ApplicationRecord
   validates :slug, uniqueness: { scope: :project_id },
                    format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/, allow_blank: true }
   validates :status, inclusion: { in: STATUSES, allow_blank: true }
-  validates :reference, uniqueness: { scope: :project_id }, length: { maximum: 30 }, allow_nil: true
+  validates :reference, uniqueness: { scope: :project_id }, length: { maximum: 255 }, allow_nil: true
   validates :path, format: { with: %r{\A[A-Za-z0-9][A-Za-z0-9._/-]*\.html?\z}, allow_blank: true }
   validates :source_url, format: { with: %r{\Ahttps://\S+\z}, allow_blank: true }
   validate :path_has_no_parent_reference

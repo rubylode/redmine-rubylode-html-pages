@@ -98,8 +98,8 @@ class HtmlPageTest < ActiveSupport::TestCase
   end
 
   def test_reference_has_a_maximum_length
-    assert_not build_page(reference: 'x' * 31).valid?
-    assert build_page(reference: 'x' * 30).valid?
+    assert_not build_page(reference: 'x' * 256).valid?
+    assert build_page(reference: 'x' * 255).valid?
   end
 
   def test_repository_must_belong_to_the_project
