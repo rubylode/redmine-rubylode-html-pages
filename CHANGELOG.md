@@ -4,6 +4,8 @@ All notable changes to this plugin. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-03
+
 ### Changed
 
 - A page reference can be up to 255 characters, up from 30, so it can say what the page is for.

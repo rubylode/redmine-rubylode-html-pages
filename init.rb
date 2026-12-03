@@ -34,7 +34,7 @@ Redmine::Plugin.register :redmine_rubylode_html_pages do
   author_url 'https://github.com/rubylode'
   url 'https://github.com/rubylode/redmine-rubylode-html-pages'
   description "HTML pages in Redmine: a list of pages per project, each read from the project's git repository, shown in a sandboxed frame and embeddable in wiki pages and tickets"
-  version '1.1.0'
+  version '1.1.1'
   requires_redmine version_or_higher: '7.0.0'
 
   settings default: { 'menu_label' => '', 'run_page_scripts' => '' }, partial: 'settings/rubylode_html_pages'
