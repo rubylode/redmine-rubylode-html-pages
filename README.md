@@ -53,6 +53,17 @@ flowchart LR
 
 A page has a name, a slug (lowercase letters, digits and single dashes, unique in the project), a status (`draft`, `in_review`, `approved`, `outdated`), the path of its HTML file in the repository, and optionally a repository (empty means the project's default one), a reference such as `DOC-001` (unique in the project, up to 255 characters) and a source link (any `https://` URL) and an "Exported on" date. Use the date when a page copies something that lives elsewhere (a vendor setting, a dashboard): the list shows how old each copy is. The date is optional and hidden when empty. The project's list works like the issue list: filters (status, name, reference, exported on, file, last change), a choice of columns, sortable headers (the default is name, ascending) and saved queries, private or shared, in the sidebar. Saving a query needs Redmine's "Save queries" permission. The `{{html_pages}}` list has plain headers.
 
+Pages can nest. Pick a "Parent page" in the form, and the page sits under it: an overview diagram on top, the pages it explains below. The list shows the tree, children indented under their parent, as long as it is sorted by name (the default); sorted by any other column it is flat. A page's heading shows the pages above it, and the sidebar lists its child pages. Deleting a page moves its children to the top.
+
+Pages can link to each other. In the page's HTML, write the other page's slug after `html-page:`, or a project identifier and a slug for a page in another project:
+
+```html
+<a href="html-page:release-process">Release process</a>
+<a href="html-page:other-project:architecture">Architecture</a>
+```
+
+A click opens that page in Redmine, in the whole window, not inside the frame; Ctrl, Cmd or a middle click opens it in a new tab. Redmine checks the permission on the page as usual.
+
 Pages also show up in Redmine's search, found by name and reference, with an "HTML pages" checkbox next to Issues and Wiki. The text of a page is not searched: it lives in git.
 
 ## Install
@@ -60,7 +71,7 @@ Pages also show up in Redmine's search, found by name and reference, with an "HT
 Needs Redmine 7.0 or newer. The migration is written for Rails 8.1, so it is only tested on Redmine 7.
 
 1. Put the folder in Redmine's `plugins/` as `redmine_rubylode_html_pages` (the folder name must match).
-2. Run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production`. It creates the `html_pages` table.
+2. Run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production`. It creates the `html_pages` table, or updates it on an upgrade.
 3. Restart Redmine.
 4. In the project, Settings, Modules, tick "Rubylode HTML Pages".
 5. In Administration, Roles and permissions, give the roles "View HTML pages" and, for the people who edit, "Manage HTML pages".
@@ -115,7 +126,7 @@ GET /projects/<project>/html_pages.json
 GET /projects/<project>/html_pages/<slug>.json
 ```
 
-The list is `{"html_pages": [...]}`. Each page has `slug`, `name`, `status`, `reference`, `source_url`, `exported_on`, `path`, `created_on` and `updated_on`. `.xml` works too.
+The list is `{"html_pages": [...]}`. Each page has `slug`, `name`, `status`, `reference`, `source_url`, `exported_on`, `path`, `created_on` and `updated_on`, and a page with a parent has `parent` (its `slug` and `name`). `.xml` works too.
 
 ## Security
 
@@ -147,7 +158,7 @@ box that sends what is typed to somebody else. Only the review of what goes into
 
 ### How it works
 
-- The page is served from `/projects/<project>/html_pages/<slug>/content` with `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox` and `X-Content-Type-Options: nosniff`, and the iframe carries the same sandbox. With "Run JavaScript in pages" off (the default) the header also has `script-src 'sha256-...'`, the hash of the plugin's height script, so only that exact script runs and the page's own scripts, inline handlers and `javascript:` links are blocked. It also has `object-src 'none'; frame-src 'none'; base-uri 'none'`: a frame or object inside a page would load another document whose scripts run, so those are blocked too, and so is `<base>`. Forms stay blocked by the sandbox in both modes. With it on, scripts in a page run, but in an origin of their own: never `allow-same-origin`, so they cannot reach Redmine, its cookies or its session, and they cannot navigate the Redmine tab.
+- The page is served from `/projects/<project>/html_pages/<slug>/content` with `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox` and `X-Content-Type-Options: nosniff`, and the iframe carries the same sandbox. With "Run JavaScript in pages" off (the default) the header also has `script-src 'sha256-...'`, the hash of the plugin's frame script (it reports the page's height and hands `html-page:` links to Redmine), so only that exact script runs and the page's own scripts, inline handlers and `javascript:` links are blocked. It also has `object-src 'none'; frame-src 'none'; base-uri 'none'`: a frame or object inside a page would load another document whose scripts run, so those are blocked too, and so is `<base>`. Forms stay blocked by the sandbox in both modes. With it on, scripts in a page run, but in an origin of their own: never `allow-same-origin`, so they cannot reach Redmine, its cookies or its session, and they cannot navigate the Redmine tab.
 - The plugin adds one small script to each page that sends its height to the Redmine page around it (`postMessage`). The Redmine page only resizes the frame the message came from and caps the height at 50,000 pixels.
 - The path is checked on save: no `..`, no leading `/`, only `.html` and `.htm` files. The file is read through Redmine's repository, so it cannot leave the repository.
 - The source link has to start with `https://`, so `javascript:` links are refused.

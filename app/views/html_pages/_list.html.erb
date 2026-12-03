@@ -9,9 +9,10 @@
     </thead>
     <tbody>
       <% pages.each do |page| %>
-        <tr class="<%= cycle('odd', 'even') %>">
+        <% depth = local_assigns.fetch(:depths, {}).fetch(page.id, 0) %>
+        <tr class="<%= cycle('odd', 'even') %> html-page-depth-<%= depth %>">
           <% query.inline_columns.each do |column| %>
-            <%= content_tag('td', html_page_column_content(column, page), class: column.css_classes) %>
+            <%= content_tag('td', html_page_column_content(column, page), class: column.css_classes, style: html_page_indent_style(column, depth)) %>
           <% end %>
         </tr>
       <% end %>

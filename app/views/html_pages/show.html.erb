@@ -6,7 +6,18 @@
 </div>
 
 <% html_title @page.name, RubylodeHtmlPages.label %>
-<h2><%= link_to RubylodeHtmlPages.label, project_html_pages_path(@project) %> &#187; <%= @page.name %></h2>
+<h2><%= html_page_breadcrumb(@page) %></h2>
+
+<% if @page.children.any? %>
+  <% content_for :sidebar do %>
+    <h3><%= l(:label_html_page_children) %></h3>
+    <ul class="html-page-children">
+      <% @page.children.each do |child| %>
+        <li><%= link_to child.name, project_html_page_path(@project, child) %></li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>
 
 <ul class="html-page-details">
   <li><%= l(:field_status) %>: <%= html_page_status_label(@page) %></li>

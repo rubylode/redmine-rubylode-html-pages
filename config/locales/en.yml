@@ -12,6 +12,8 @@ en:
   setting_html_pages_run_page_scripts: Run JavaScript in pages
   text_html_pages_run_page_scripts_hint: "Off by default: a page's own scripts, inline handlers and javascript: links are blocked, and the page is still shown. Turn it on only if the people who can push to the repositories are trusted."
   field_html_page: Page
+  field_parent_html_page: Parent page
+  label_html_page_children: Child pages
   field_reference: Reference
   field_source_url: Source link
   field_exported_on: Exported on
@@ -35,3 +37,4 @@ en:
         reference: Reference
         source_url: Source link
         exported_on: Exported on
+        parent_id: Parent page

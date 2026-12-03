@@ -12,9 +12,9 @@
       </tr>
     </thead>
     <tbody>
-      <% pages.each do |page| %>
-        <tr class="<%= cycle('odd', 'even') %>">
-          <td class="name"><%= link_to page.name, project_html_page_path(project, page) %></td>
+      <% HtmlPage.in_tree_order(pages).each do |page, depth| %>
+        <tr class="<%= cycle('odd', 'even') %> html-page-depth-<%= depth %>">
+          <td class="name" style="<%= html_page_indent_style(nil, depth) %>"><%= link_to page.name, project_html_page_path(project, page) %></td>
           <td class="status"><%= html_page_status_label(page) %></td>
           <td class="reference"><%= page.reference %></td>
           <td class="exported-on"><%= format_date(page.exported_on) %></td>

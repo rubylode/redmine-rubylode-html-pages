@@ -47,6 +47,27 @@ module HtmlPagesHelper
                        repository_id: repository.identifier_param, path: page.path, only_path: true
   end
 
+  # A child page's name is pushed right by its depth in the tree; other cells are left as they are.
+  def html_page_indent_style(column, depth)
+    return nil if depth.zero? || (column && column.name != :name)
+
+    "padding-left: #{depth * 1.5}em;"
+  end
+
+  # The pages a page can sit under: the project's others in tree order, indented, without the page and its children.
+  def html_page_parent_options(page)
+    excluded_ids = page.persisted? ? [page.id] + page.descendant_ids : []
+    candidates = HtmlPage.where(project_id: page.project_id).where.not(id: excluded_ids).to_a
+    HtmlPage.in_tree_order(candidates).map { |candidate, depth| ["#{'» ' * depth}#{candidate.name}", candidate.id] }
+  end
+
+  # The heading: the list, every page above this one, then the page itself.
+  def html_page_breadcrumb(page)
+    links = [link_to(RubylodeHtmlPages.label, project_html_pages_path(page.project))]
+    links += page.ancestors.map { |ancestor| link_to(ancestor.name, project_html_page_path(page.project, ancestor)) }
+    safe_join(links + [page.name], ' » ')
+  end
+
   def html_page_meta_line(page)
     parts = [html_page_status_label(page)]
     parts << "#{l(:field_reference)} #{page.reference}" if page.reference

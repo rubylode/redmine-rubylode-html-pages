@@ -22,6 +22,10 @@ class HtmlPage < ApplicationRecord
 
   belongs_to :project
   belongs_to :repository, optional: true
+  belongs_to :parent, class_name: 'HtmlPage', optional: true, inverse_of: :children
+  # A deleted page's children move to the top of the tree rather than going with it.
+  has_many :children, -> { order(:name) }, class_name: 'HtmlPage', foreign_key: :parent_id, inverse_of: :parent,
+                                            dependent: :nullify
 
   # Redmine's search finds pages by name and reference; the page itself lives in git and is not searched.
   acts_as_searchable columns: ["#{table_name}.name", "#{table_name}.reference"], date_column: :updated_at,
@@ -39,8 +43,46 @@ class HtmlPage < ApplicationRecord
   validates :source_url, format: { with: %r{\Ahttps://\S+\z}, allow_blank: true }
   validate :path_has_no_parent_reference
   validate :repository_belongs_to_project
+  validate :parent_is_in_the_project_and_not_below_this_page
 
   scope :sorted, -> { order(:name) }
+
+  # Each page with its depth, every child right under its parent, siblings by name. A page whose parent is not in the
+  # list stands at the top, so a filtered list still shows every page it was given.
+  def self.in_tree_order(pages)
+    listed_ids = pages.to_set(&:id)
+    children_by_parent = pages.group_by { |page| listed_ids.include?(page.parent_id) ? page.parent_id : nil }
+    ordered = []
+    add_branch = lambda do |parent_id, depth|
+      children_by_parent.fetch(parent_id, []).sort_by { |page| page.name.to_s.downcase }.each do |page|
+        ordered << [page, depth]
+        add_branch.call(page.id, depth + 1)
+      end
+    end
+    add_branch.call(nil, 0)
+    ordered
+  end
+
+  # The pages above this one, the top one first. Stops at a loop, which validation keeps out but old data could hold.
+  def ancestors
+    found = []
+    current = parent
+    while current && found.exclude?(current) && current != self
+      found.unshift(current)
+      current = current.parent
+    end
+    found
+  end
+
+  def descendant_ids
+    ids = []
+    level = [id].compact
+    while level.any?
+      level = HtmlPage.where(parent_id: level).where.not(id: ids + [id]).pluck(:id)
+      ids.concat(level)
+    end
+    ids
+  end
 
   before_validation :blank_optional_fields_to_nil
 
@@ -75,5 +117,12 @@ class HtmlPage < ApplicationRecord
     return if repository.nil? || repository.project_id == project_id
 
     errors.add(:repository_id, :invalid)
+  end
+
+  def parent_is_in_the_project_and_not_below_this_page
+    return if parent.nil?
+    return if parent.project_id == project_id && parent != self && descendant_ids.exclude?(parent.id)
+
+    errors.add(:parent_id, :invalid)
   end
 end

@@ -40,9 +40,16 @@ class HtmlPagesController < ApplicationController
       format.html do
         @page_count = scope.count
         @page_paginator = Paginator.new(@page_count, per_page_option, params['page'])
-        @pages = scope.limit(@page_paginator.per_page).offset(@page_paginator.offset).to_a
+        if tree_order?
+          # A project holds tens of pages, not thousands, so the tree is built from all of them and then paged.
+          tree = HtmlPage.in_tree_order(scope.to_a).slice(@page_paginator.offset, @page_paginator.per_page) || []
+          @pages = tree.map(&:first)
+          @page_depths = tree.to_h { |page, depth| [page.id, depth] }
+        else
+          @pages = scope.limit(@page_paginator.per_page).offset(@page_paginator.offset).to_a
+        end
       end
-      format.api { @pages = scope.to_a }
+      format.api { @pages = scope.includes(:parent).to_a }
     end
   end
 
@@ -59,7 +66,7 @@ class HtmlPagesController < ApplicationController
 
     response.headers['Content-Security-Policy'] = content_security_policy
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    render html: RubylodeHtmlPages.with_height_reporter(html).html_safe, layout: false, content_type: 'text/html'
+    render html: RubylodeHtmlPages.with_frame_script(html).html_safe, layout: false, content_type: 'text/html'
   rescue Redmine::Scm::Adapters::CommandFailed
     render plain: 'The repository could not be read. Try again later.', status: :service_unavailable
   end
@@ -98,6 +105,11 @@ class HtmlPagesController < ApplicationController
 
   private
 
+  # The list shows the tree only in its default order, by name; any other sort shows the pages flat.
+  def tree_order?
+    @query.sort_criteria.to_a == @query.default_sort_criteria
+  end
+
   # A filter that does not validate (a bad date, say) shows the list page with the errors, as Issues does.
   def render_query_errors
     respond_to do |format|
@@ -109,14 +121,14 @@ class HtmlPagesController < ApplicationController
     end
   end
 
-  # Scripts off: only the plugin's own height reporter may run. The page's scripts, inline handlers and javascript:
+  # Scripts off: only the plugin's own frame script may run. The page's scripts, inline handlers and javascript:
   # links are blocked, and so are frames and objects, which would load another document with no such policy, and a
   # <base> that would move where the page's links go. The sandbox is the same in both modes.
   def content_security_policy
     policy = "sandbox #{RubylodeHtmlPages::FRAME_SANDBOX}"
     return policy if RubylodeHtmlPages.page_scripts_enabled?
 
-    "#{policy}; script-src #{RubylodeHtmlPages.height_reporter_script_source}; " \
+    "#{policy}; script-src #{RubylodeHtmlPages.frame_script_source}; " \
       "object-src 'none'; frame-src 'none'; base-uri 'none'"
   end
 
@@ -127,6 +139,6 @@ class HtmlPagesController < ApplicationController
 
   def page_params
     params.require(:html_page).permit(:name, :slug, :status, :reference, :source_url, :path, :repository_id,
-                                      :exported_on)
+                                      :exported_on, :parent_id)
   end
 end

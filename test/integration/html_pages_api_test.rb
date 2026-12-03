@@ -51,6 +51,18 @@ class HtmlPagesApiTest < Redmine::ApiTest::Base
     assert_response :unauthorized
   end
 
+  def test_show_json_gives_the_parent_and_index_json_gives_it_too
+    create_page(name: 'Steps', slug: 'steps', path: 'docs/steps.html', parent: HtmlPage.find_by(slug: 'release-process'))
+
+    get '/projects/1/html_pages/steps.json', headers: credentials('jsmith')
+    assert_equal({ 'slug' => 'release-process', 'name' => 'Release process' }, JSON.parse(response.body)['html_page']['parent'])
+
+    get '/projects/1/html_pages.json', headers: credentials('jsmith')
+    parents = JSON.parse(response.body)['html_pages'].to_h { |page| [page['slug'], page['parent']] }
+    assert_nil parents['release-process']
+    assert_equal 'release-process', parents['steps']['slug']
+  end
+
   def test_show_json
     get '/projects/1/html_pages/release-process.json', headers: credentials('jsmith')
 

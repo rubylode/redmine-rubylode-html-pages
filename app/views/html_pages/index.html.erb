@@ -15,7 +15,7 @@
   <% if @pages.empty? %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% else %>
-    <%= render partial: 'html_pages/list', locals: { pages: @pages, query: @query } %>
+    <%= render partial: 'html_pages/list', locals: { pages: @pages, query: @query, depths: @page_depths || {} } %>
     <span class="pagination"><%= pagination_links_full @page_paginator, @page_count %></span>
   <% end %>
 <% end %>

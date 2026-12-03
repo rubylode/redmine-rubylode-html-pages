@@ -25,9 +25,9 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
 
   SANDBOX = 'allow-scripts allow-popups allow-popups-to-escape-sandbox'
   CSP = "sandbox #{SANDBOX}"
-  # Scripts off: only the height reporter runs, allowed by the hash of its text, and the page cannot load another
+  # Scripts off: only the frame script runs, allowed by the hash of its text, and the page cannot load another
   # document (frame, object) or move its links' base.
-  SCRIPTS_OFF_CSP = "sandbox #{SANDBOX}; script-src 'sha256-5CEDDW71p2S0PcnbFpWyDV7AkRMq9hRf7pIHksyXwDg='; " \
+  SCRIPTS_OFF_CSP = "sandbox #{SANDBOX}; script-src #{RubylodeHtmlPages.frame_script_source}; " \
                     "object-src 'none'; frame-src 'none'; base-uri 'none'"
 
   def setup
@@ -392,6 +392,59 @@ class HtmlPagesControllerTest < Redmine::ControllerTest
       delete :destroy, params: { project_id: 1, id: 'release-process' }
     end
     assert_redirected_to '/projects/ecookbook/html_pages'
+  end
+
+  def test_create_with_a_parent
+    @request.session[:user_id] = 1
+    post :create, params: { project_id: 1, html_page: { name: 'Steps', slug: 'steps', path: 'docs/steps.html',
+                                                        parent_id: @page.id } }
+
+    assert_equal @page, HtmlPage.find_by(slug: 'steps').parent
+  end
+
+  def test_form_offers_the_projects_other_pages_as_parent_but_not_the_page_or_its_children
+    @request.session[:user_id] = 1
+    create_page(name: 'Steps', slug: 'steps', path: 'docs/steps.html', parent: @page)
+    get :edit, params: { project_id: 1, id: 'release-process' }
+
+    options = css_select('select#html_page_parent_id option').map { |option| option.text.strip }
+    assert_includes options, 'Architecture'
+    assert_not_includes options, 'Release process'
+    assert_not_includes options, 'Steps'
+  end
+
+  def test_show_has_the_parents_in_the_heading_and_lists_the_child_pages
+    steps = create_page(name: 'Steps', slug: 'steps', path: 'docs/steps.html', parent: @page)
+    create_page(name: 'Checklist', slug: 'checklist', path: 'docs/checklist.html', parent: steps)
+
+    get :show, params: { project_id: 1, id: 'steps' }
+
+    assert_select 'h2 a[href=?]', '/projects/ecookbook/html_pages/release-process', text: 'Release process'
+    assert_select '#sidebar ul.html-page-children a[href=?]', '/projects/ecookbook/html_pages/checklist'
+  end
+
+  def test_index_shows_child_pages_indented_under_their_parent
+    create_page(name: 'Steps', slug: 'steps', path: 'docs/steps.html', parent: @page)
+    get :index, params: { project_id: 1 }
+
+    names = css_select('table.html-pages td.name').map { |cell| cell.text.strip }
+    assert_equal ['Architecture', 'Release process', 'Steps'], names
+    assert_select 'table.html-pages tr.html-page-depth-1 td.name', text: 'Steps'
+  end
+
+  def test_index_sorted_by_another_column_is_flat
+    create_page(name: 'Steps', slug: 'steps', path: 'docs/steps.html', parent: @page)
+    get :index, params: { project_id: 1, sort: 'status' }
+
+    assert_select 'table.html-pages tr.html-page-depth-1', count: 0
+  end
+
+  def test_show_frame_knows_its_project_and_how_to_build_a_page_address
+    get :show, params: { project_id: 1, id: 'release-process' }
+
+    frame = css_select('iframe.html-page-frame').first
+    assert_equal 'ecookbook', frame['data-project']
+    assert_includes response.body, 'rubylodeHtmlPageLink'
   end
 
   def test_other_projects_pages_are_not_reachable

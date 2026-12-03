@@ -145,4 +145,64 @@ class HtmlPageTest < ActiveSupport::TestCase
 
     assert_nil page.page_html
   end
+
+  def test_a_page_can_have_a_parent_in_the_same_project
+    overview = create_page(name: 'Overview', slug: 'overview', path: 'docs/overview.html')
+    page = create_page(parent: overview)
+
+    assert_equal [page], overview.children.to_a
+  end
+
+  def test_the_parent_must_be_in_the_same_project
+    elsewhere = create_page(project_id: 2, slug: 'elsewhere', path: 'docs/elsewhere.html')
+
+    assert_not build_page(parent_id: elsewhere.id).valid?
+  end
+
+  def test_a_page_cannot_be_its_own_parent_or_sit_under_its_own_child
+    overview = create_page(name: 'Overview', slug: 'overview', path: 'docs/overview.html')
+    child = create_page(parent: overview)
+    grandchild = create_page(slug: 'grandchild', path: 'docs/grandchild.html', parent: child)
+
+    overview.parent = overview
+    assert_not overview.valid?
+    overview.parent = grandchild
+    assert_not overview.valid?
+  end
+
+  def test_ancestors_start_at_the_top
+    overview = create_page(name: 'Overview', slug: 'overview', path: 'docs/overview.html')
+    child = create_page(parent: overview)
+    grandchild = create_page(slug: 'grandchild', path: 'docs/grandchild.html', parent: child)
+
+    assert_equal [overview, child], grandchild.ancestors
+    assert_equal [], overview.ancestors
+  end
+
+  def test_deleting_a_parent_moves_its_children_to_the_top
+    overview = create_page(name: 'Overview', slug: 'overview', path: 'docs/overview.html')
+    child = create_page(parent: overview)
+
+    overview.destroy
+
+    assert_nil child.reload.parent_id
+  end
+
+  def test_tree_order_puts_children_under_their_parent_with_their_depth
+    zebra = create_page(name: 'Zebra', slug: 'zebra', path: 'docs/zebra.html')
+    alpha = create_page(name: 'Alpha', slug: 'alpha', path: 'docs/alpha.html')
+    child = create_page(name: 'Child', slug: 'child', path: 'docs/child.html', parent: zebra)
+    grandchild = create_page(name: 'Grandchild', slug: 'grandchild', path: 'docs/grandchild.html', parent: child)
+
+    order = HtmlPage.in_tree_order([grandchild, alpha, child, zebra])
+
+    assert_equal [[alpha, 0], [zebra, 0], [child, 1], [grandchild, 2]], order
+  end
+
+  def test_tree_order_shows_a_page_at_the_top_when_its_parent_is_not_in_the_list
+    overview = create_page(name: 'Overview', slug: 'overview', path: 'docs/overview.html')
+    child = create_page(parent: overview)
+
+    assert_equal [[child, 0]], HtmlPage.in_tree_order([child])
+  end
 end

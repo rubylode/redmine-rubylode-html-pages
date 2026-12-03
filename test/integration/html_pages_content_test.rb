@@ -35,7 +35,7 @@ class HtmlPagesContentTest < Redmine::IntegrationTest
 
     assert_response :success
     assert_equal "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; " \
-                 "script-src 'sha256-5CEDDW71p2S0PcnbFpWyDV7AkRMq9hRf7pIHksyXwDg='; " \
+                 "script-src #{RubylodeHtmlPages.frame_script_source}; " \
                  "object-src 'none'; frame-src 'none'; base-uri 'none'",
                  response.headers['Content-Security-Policy']
   end

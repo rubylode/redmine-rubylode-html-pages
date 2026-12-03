@@ -4,6 +4,13 @@ All notable changes to this plugin. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+Upgrading: one migration, which adds the parent page column; run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production` and restart Redmine.
+
+### Added
+
+- Parent pages. A page can sit under another page of its project, to any depth. The list shows the tree when it is sorted by name, a page's heading shows the pages above it, and the sidebar lists its child pages. The API gives each page's `parent`. Deleting a page moves its children to the top.
+- Links between pages: `<a href="html-page:slug">` in a page, or `html-page:project:slug` for another project, opens that page in Redmine. It works with page scripts off, and the sandbox is unchanged.
+
 ## [1.1.1] - 2026-12-03
 
 ### Changed

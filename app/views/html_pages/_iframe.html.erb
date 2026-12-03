@@ -3,17 +3,39 @@
         src="<%= content_project_html_page_path(project, page) %>"
         sandbox="<%= RubylodeHtmlPages::FRAME_SANDBOX %>"
         title="<%= page.name %>"
+        data-project="<%= project.identifier %>"
         style="width: 100%; height: 80vh; border: 1px solid #ccc;"></iframe>
 <%= javascript_tag(nonce: true) do %>
   if (!window.rubylodeHtmlPagesListening) {
     window.rubylodeHtmlPagesListening = true;
+    var pageAddress = <%= raw json_escape(project_html_page_path('PROJECT', 'SLUG').to_json) %>;
     window.addEventListener('message', function (event) {
-      var height = event.data && event.data.rubylodeHtmlPageHeight;
-      if (typeof height !== 'number') { return; }
-      document.querySelectorAll('iframe.html-page-frame').forEach(function (frame) {
-        // Only a frame of ours sizes itself; the cap stops a page whose height follows the frame from growing forever.
-        if (frame.contentWindow === event.source) { frame.style.height = Math.min(Math.max(height, 50), 50000) + 'px'; }
+      var frame = Array.prototype.find.call(document.querySelectorAll('iframe.html-page-frame'), function (candidate) {
+        return candidate.contentWindow === event.source;
       });
+      // Only a frame of ours is listened to.
+      if (!frame || !event.data) { return; }
+
+      var height = event.data.rubylodeHtmlPageHeight;
+      if (typeof height === 'number') {
+        // The cap stops a page whose height follows the frame from growing forever.
+        frame.style.height = Math.min(Math.max(height, 50), 50000) + 'px';
+      }
+
+      // A page link names a page, html-page:slug or html-page:project:slug; anything else is ignored, so a page can only
+      // send the reader to another HTML page in this Redmine.
+      var link = event.data.rubylodeHtmlPageLink;
+      if (typeof link !== 'string') { return; }
+      var parts = link.split(':');
+      var slug = parts.pop();
+      var projectIdentifier = parts.length ? parts.pop() : frame.dataset.project;
+      if (parts.length || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !/^[a-z0-9][a-z0-9_-]*$/.test(projectIdentifier)) { return; }
+      var address = pageAddress.replace('PROJECT', projectIdentifier).replace('SLUG', slug);
+      if (event.data.newTab) {
+        window.open(address, '_blank', 'noopener');
+      } else {
+        window.location.assign(address);
+      }
     });
   }
 <% end %>

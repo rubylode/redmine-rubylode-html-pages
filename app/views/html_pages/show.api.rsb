@@ -23,6 +23,7 @@ api.html_page do
   api.source_url @page.source_url
   api.exported_on @page.exported_on
   api.path @page.path
+  api.parent(slug: @page.parent.slug, name: @page.parent.name) if @page.parent
   api.created_on @page.created_at
   api.updated_on @page.updated_at
 end

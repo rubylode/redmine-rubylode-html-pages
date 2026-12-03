@@ -2,6 +2,7 @@
 <div class="box tabular">
   <p><%= f.text_field :name, required: true, size: 60 %></p>
   <p><%= f.text_field :slug, required: true, size: 40 %></p>
+  <p><%= f.select :parent_id, html_page_parent_options(@page), include_blank: true %></p>
   <p><%= f.select :status, HtmlPage::STATUSES.map { |status| [l("html_page_status_#{status}"), status] } %></p>
   <p><%= f.text_field :path, required: true, size: 60 %></p>
   <p><%= f.select :repository_id, @project.repositories.map { |repository| [repository.name, repository.id] }, include_blank: l(:text_html_page_default_repository) %></p>
