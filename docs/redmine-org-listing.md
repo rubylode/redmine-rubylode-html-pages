@@ -27,15 +27,15 @@ p(warning). *Page scripts are off by default. With "Run JavaScript in pages" on,
 
 ## Notes for this version
 
-Version 1.1.1. A page reference can be up to 255 characters, up from 30. No migration: replace the plugin folder and restart Redmine. Needs Redmine 7.0 or newer.
+Version 1.2.0. Parent pages: a page can sit under another, the list shows the tree, a page shows the pages above it and its child pages. Pages link to each other with `<a href="html-page:slug">`. One migration: run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production` and restart Redmine. Needs Redmine 7.0 or newer.
 
 ## File to upload
 
-`redmine_rubylode_html_pages-1.1.1.zip`, the file the GitHub release workflow publishes when a `v1.1.1` tag is pushed. Upload the same file that is attached to the GitHub release.
+`redmine_rubylode_html_pages-1.2.0.zip`, the file the GitHub release workflow publishes when a `v1.2.0` tag is pushed. Upload the same file that is attached to the GitHub release.
 
 ## Checking the result
 
-The name, author and version in the listing must match what the plugin registers (`Rubylode HTML Pages`, `Rubylode`, `1.1.1`). When they do, Administration, Plugins, Check for updates shows:
+The name, author and version in the listing must match what the plugin registers (`Rubylode HTML Pages`, `Rubylode`, `1.2.0`). When they do, Administration, Plugins, Check for updates shows:
 
 - a green tick: the installed version is the latest one listed on redmine.org;
 - an amber warning: redmine.org lists a newer version than the installed one;

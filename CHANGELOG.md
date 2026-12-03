@@ -4,6 +4,8 @@ All notable changes to this plugin. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
 Upgrading: one migration, which adds the parent page column; run `bundle exec rake redmine:plugins:migrate RAILS_ENV=production` and restart Redmine.
 
 ### Added
