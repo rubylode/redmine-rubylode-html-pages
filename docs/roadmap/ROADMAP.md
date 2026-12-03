@@ -14,6 +14,8 @@ shown in a sandboxed frame and embeddable in wiki pages and tickets.
   list, the "Exported on" date, and "Run JavaScript in pages" (off by default). On GitHub and listed on redmine.org.
 - 1.1.1 released on 2026-12-03 (release commit `dd5b5c0`): a page reference can be up to 255 characters. On GitHub and
   listed on redmine.org.
+- 1.2.0 released on 2026-12-03 (release commit `c83c48f`): parent pages, and links between pages with
+  `html-page:slug`. On GitHub and listed on redmine.org.
 
 ## Next
 
